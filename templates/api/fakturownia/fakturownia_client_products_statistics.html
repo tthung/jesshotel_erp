@@ -1,0 +1,255 @@
+{% extends 'layouts/base.html' %}
+{% load static %}
+{% load custom_filters %}
+
+{% block content %}
+<style>
+    .select2-container--default .select2-selection--single {
+        height: 3rem !important;
+        padding: 8px 12px;
+        font-size: 1rem;
+        line-height: 2rem;
+    }
+    
+    .select2-container--default .select2-selection--single .select2-selection__arrow {
+        height: 3rem !important;
+        top: 4px !important;
+    }
+</style>
+<!-- cards -->
+<div class="w-full px-6 py-6 mx-auto">
+    <!-- cards row 4 -->
+    <div class="flex flex-wrap my-6 -mx-3">
+        <!-- card 1 -->
+        <div class="w-full max-w-full px-3 mt-0 mb-6 md:mb-0 md:flex-none lg:flex-none">
+            <div class="border-black/12.5 shadow-soft-xl relative flex min-w-0 flex-col break-words rounded-2xl border-0 border-solid bg-white bg-clip-border">
+                <div class="border-black/12.5 mb-0 rounded-t-2xl border-b-0 border-solid bg-white p-6 pb-0">
+                    <div class="flex flex-wrap mt-0 -mx-3">
+                        <div class="flex-none max-w-full px-3 mt-0 lg:flex-none">
+                            <h2 class="text-2xl font-semibold">Client Products Statistics</h2>
+                            <div class="flex space-x-4">
+                                <div class="">
+                                    <form method="get" class="">
+                                        <label for="date_from">From:</label>
+                                        <input type="date" name="start_date" value="{{ start_date }}" class="border px-4 py-2 rounded">
+                                        
+                                        <label for="date_to">To:</label>
+                                        <input type="date" name="end_date" value="{{ end_date }}" class="border px-4 py-2 rounded">
+
+                                        <select value="{{ selected_client_id }}" id="client_search" name="client_id" class="p-2 text-sm w-90"></select>
+                                        
+                                        <select value="{{ selected_department_id }}" id="department_search" name="department_id" class="p-2 text-sm w-90"></select>
+                                        
+                                        <button type="submit" class="inline-block w-30 px-6 py-3 font-bold text-center text-white uppercase align-middle transition-all bg-transparent border-0 rounded-lg cursor-pointer shadow-soft-md bg-x-25 bg-150 leading-pro text-xs ease-soft-in tracking-tight-soft bg-gradient-to-tl from-green-600 to-cyan-400 hover:scale-102 hover:shadow-soft-xs active:opacity-85">Filter</button>
+                                        <button type="submit" name="export" value="csv" class="inline-block w-40 px-6 py-3 font-bold text-center text-white uppercase align-middle transition-all bg-transparent border-0 rounded-lg cursor-pointer shadow-soft-md bg-x-25 bg-150 leading-pro text-xs ease-soft-in tracking-tight-soft bg-gradient-to-tl from-blue-600 to-cyan-400 hover:scale-102 hover:shadow-soft-xs active:opacity-85">Export CSV</button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% if invoice_positions %}
+                <div class="flex-auto p-6 px-0 pb-2">
+                    <div class="overflow-x-auto bg-white shadow-md rounded-lg">
+                        <table class="items-center w-full mb-0 align-top border-gray-200 text-slate-500 border-collapse">
+                            <thead class="align-bottom">
+                                <tr>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Product ID</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Name</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Department</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Quantity</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">VAT</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Price Net</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Price VAT</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Price Gross</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Total Price Net</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Total Price VAT</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Total Price Gross</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for invoice in invoice_positions %}
+                                <tr class="cursor-pointer hover:bg-gray-100 border-collapse">
+                                    <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                        <div class="flex flex-col justify-center">
+                                            <h6 class="mb-0 leading-normal text-sm">
+                                                <a href="{% url 'api:fakturownia_product_position_statistics_view' %}?search={{ invoice.product_id }}"
+                                                        target="_blank"
+                                                        class="text-blue-600 hover:text-blue-800 underline">
+                                                        {{ invoice.product_id }}
+                                                    </a>
+                                            </h6>
+                                        </div>
+                                    </td>
+                                    <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                        <div class="flex flex-col justify-center">
+                                            <h6 class="mb-0 leading-normal text-sm">{{ invoice.name }}</h6>
+                                        </div>
+                                    </td>
+                                    <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                        <div class="flex flex-col justify-center">
+                                            <h6 class="mb-0 leading-normal text-sm">
+                                                {% with dept_id=invoice.invoice.department_id|stringformat:"s" %}
+                                                    {{ department_map|dict_get:dept_id|attr:"shortcut"|default:"-" }}
+                                                {% endwith %}
+                                            </h6>
+                                        </div>
+                                    </td>
+                                    <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                        <div class="flex flex-col justify-center">
+                                            <h6 class="mb-0 leading-normal text-sm">{{ invoice.quantity }}</h6>
+                                        </div>
+                                    </td>
+                                    <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                        <div class="flex flex-col justify-center">
+                                            <h6 class="mb-0 leading-normal text-sm">{{ invoice.tax }}</h6>
+                                        </div>
+                                    </td>
+                                    <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                        <div class="flex flex-col justify-center">
+                                            <h6 class="mb-0 leading-normal text-sm">{{ invoice.price_net }}</h6>
+                                        </div>
+                                    </td>
+                                    <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                        <div class="flex flex-col justify-center">
+                                            <h6 class="mb-0 leading-normal text-sm">{{ invoice.price_tax }}</h6>
+                                        </div>
+                                    </td>
+                                    <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                        <div class="flex flex-col justify-center">
+                                            <h6 class="mb-0 leading-normal text-sm">{{ invoice.price_gross }}</h6>
+                                        </div>
+                                    </td>
+                                    <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                        <div class="flex flex-col justify-center">
+                                            <h6 class="mb-0 leading-normal text-sm">{{ invoice.total_price_net }}</h6>
+                                        </div>
+                                    </td>
+                                    <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                        <div class="flex flex-col justify-center">
+                                            <h6 class="mb-0 leading-normal text-sm">{{ invoice.total_price_tax }}</h6>
+                                        </div>
+                                    </td>
+                                    <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                        <div class="flex flex-col justify-center">
+                                            <h6 class="mb-0 leading-normal text-sm">{{ invoice.total_price_gross }}</h6>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                                <tr class="bg-gray-200 font-semibold">
+                                    <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border" colspan="5">
+                                        <div class="flex flex-col justify-center">
+                                            <h6 class="mb-0 leading-normal text-lg">Total</h6>
+                                        </div>
+                                    </td>
+                                    <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                        <div class="flex flex-col justify-center">
+                                            <h6 class="mb-0 leading-normal text-lg">{{ total_price_net }}</h6>
+                                        </div>
+                                    </td>
+                                    <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                        <div class="flex flex-col justify-center">
+                                            <h6 class="mb-0 leading-normal text-lg">{{ total_price_tax }}</h6>
+                                        </div>
+                                    </td>
+                                    <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                        <div class="flex flex-col justify-center">
+                                            <h6 class="mb-0 leading-normal text-lg">{{ total_price_gross }}</h6>
+                                        </div>
+                                    </td>
+                                    <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                        <div class="flex flex-col justify-center">
+                                            <h6 class="mb-0 leading-normal text-lg">{{ all_total_price_net }}</h6>
+                                        </div>
+                                    </td>
+                                    <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                        <div class="flex flex-col justify-center">
+                                            <h6 class="mb-0 leading-normal text-lg">{{ all_total_price_tax }}</h6>
+                                        </div>
+                                    </td>
+                                    <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                        <div class="flex flex-col justify-center">
+                                            <h6 class="mb-0 leading-normal text-lg">{{ all_total_price_gross }}</h6>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                {% elif search_query %}
+                <div class="mt-6 text-red-500">No matching positions found.</div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    {% include 'includes/footer.html' %}    
+</div>
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const exportBtn = document.getElementById("export-btn");
+    
+        exportBtn.addEventListener("click", function () {
+            const params = new URLSearchParams();
+            const dept = document.querySelector('select[name="department_id"]').value;
+            const client = document.querySelector('select[name="client_id"]').value;
+    
+            if (dept) params.append("department_id", dept);
+            if (client) params.append("client_id", client);
+            params.append("export", "csv");
+    
+            const url = `{% url 'api:fakturownia_client_products_statistics_view' %}?` + params.toString();
+            window.location.href = url;
+        });
+    });
+
+    $(document).ready(function () {
+        // Department
+        $('#department_search').select2({
+            placeholder: 'Search by Department ID or Name',
+            allowClear: true,
+            ajax: {
+                url: `{% url "api:search_department_suggestions" %}`,
+                dataType: 'json',
+                delay: 250,
+                data: function (params) {
+                    return { q: params.term };
+                },
+                processResults: function (data) {
+                    return { results: data.results };
+                }
+            }
+        });
+    
+        {% if selected_department_id and department_map %}
+            let deptData = {{ department_map|get_selected_option:selected_department_id|safe }};
+            let deptOption = new Option(deptData.text, deptData.id, true, true);
+            $('#department_search').append(deptOption).trigger('change');
+        {% endif %}
+    
+        // Client
+        $('#client_search').select2({
+            placeholder: 'Search by Client ID or Name',
+            allowClear: true,
+            ajax: {
+                url: `{% url "api:search_client_suggestions" %}`,
+                dataType: 'json',
+                delay: 250,
+                data: function (params) {
+                    return { q: params.term };
+                },
+                processResults: function (data) {
+                    return { results: data.results };
+                }
+            }
+        });
+    
+        {% if selected_client_id and client_map %}
+            let clientData = {{ client_map|get_selected_option:selected_client_id|safe }};
+            let clientOption = new Option(clientData.text, clientData.id, true, true);
+            $('#client_search').append(clientOption).trigger('change');
+        {% endif %}
+    });    
+</script>    
+{% endblock content %}

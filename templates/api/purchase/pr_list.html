@@ -1,0 +1,122 @@
+{% extends 'layouts/base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="w-full px-6 py-6 mx-auto">
+    <div class="flex flex-wrap my-6 -mx-3">
+        <!-- card 1 -->
+        <div class="w-full max-w-full px-3 mt-0 mb-6 md:mb-0 md:flex-none lg:flex-none">
+            <div class="border-black/12.5 shadow-soft-xl relative flex min-w-0 flex-col break-words rounded-2xl border-0 border-solid bg-white bg-clip-border">
+                <div class="border-black/12.5 mb-0 rounded-t-2xl border-b-0 border-solid bg-white p-6 pb-0">
+                    <div class="flex flex-wrap mt-0 -mx-3">
+                        <div class="flex-none max-w-full px-3 mt-0">
+                            <h2 class="text-2xl font-semibold">Phiếu đặt hàng / Order</h2>
+                            <div class="flex justify-center items-center space-x-4">
+                                <div class="w-50 px-1">
+                                    <a href="{% url 'api:pr_create_view' %}" class="inline-block w-full px-6 py-3 font-bold text-center text-white uppercase align-middle transition-all bg-transparent border-0 rounded-lg cursor-pointer shadow-soft-md bg-x-25 bg-150 leading-pro text-xs ease-soft-in tracking-tight-soft bg-gradient-to-tl from-green-600 to-cyan-400 hover:scale-102 hover:shadow-soft-xs active:opacity-85">+ Tạo phiếu / Create</a>
+                                </div>
+                                <div class="flex space-x-4">
+                                    <form method="get" class="flex gap-2">
+                                      <input type="text" name="search" value="{{ search_query }}" class="border rounded px-4 py-2" placeholder="Tìm theo NCC/ID">
+                                      <select name="status" class="border rounded px-4 py-2">
+                                        <option value="">-- Tất cả trạng thái / All --</option>
+                                        <option value="draft" {% if status == "draft" %}selected{% endif %}>Nháp / Draft</option>
+                                        <option value="submitted" {% if status == "submitted" %}selected{% endif %}>Chờ duyệt / Pending</option>
+                                        <option value="approved" {% if status == "approved" %}selected{% endif %}>Đã duyệt / Approved</option>
+                                        <option value="rejected" {% if status == "rejected" %}selected{% endif %}>Từ chối / Rejected</option>
+                                      </select>
+                                      <button class="inline-block w-full px-6 py-3 font-bold text-center text-white uppercase align-middle transition-all bg-transparent border-0 rounded-lg cursor-pointer shadow-soft-md bg-x-25 bg-150 leading-pro text-xs ease-soft-in tracking-tight-soft bg-gradient-to-tl from-slate-600 to-cyan-400 hover:scale-102 hover:shadow-soft-xs active:opacity-85">Lọc / Filter</button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="flex-auto p-6 px-0 pb-2">
+                    <div class="overflow-x-auto bg-white shadow-md rounded-lg">
+                        <table class="items-center w-full mb-0 align-top border-gray-200 text-slate-500 border-collapse">
+                            <thead class="align-bottom">
+                                <tr>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">ID</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Nhà cung cấp / Supplier</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Ngày / Date</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Trạng thái / Status</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Người tạo / Created by</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Người duyệt / Approved by</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70"></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for pr in prs %}
+                                <tr class="cursor-pointer hover:bg-gray-100 border-collapse">
+                                    <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                        <div class="flex flex-col justify-center">
+                                            <h6 class="mb-0 leading-normal text-sm">{{ pr.id }}</h6>
+                                        </div>
+                                    </td>
+                                    <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                        <div class="flex flex-col justify-center">
+                                            <h6 class="mb-0 leading-normal text-sm">{{ pr.supplier.name }}</h6>
+                                        </div>
+                                    </td>
+                                    <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                        <div class="flex flex-col justify-center">
+                                            <h6 class="mb-0 leading-normal text-sm">{{ pr.request_date|date:"d/m/Y" }}</h6>
+                                        </div>
+                                    </td>
+                                    <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                        <div class="flex flex-col justify-center">
+                                            <h6 class="mb-0 leading-normal text-sm">{{ pr.get_status_display }}</h6>
+                                        </div>
+                                    </td>
+                                    <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                        <div class="flex flex-col justify-center">
+                                            <h6 class="mb-0 leading-normal text-sm">{{ pr.created_by }}</h6>
+                                        </div>
+                                    </td>
+                                    <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                        <div class="flex flex-col justify-center">
+                                            <h6 class="mb-0 leading-normal text-sm">{{ pr.approved_by }}</h6>
+                                        </div>
+                                    </td>
+                                    <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                        <div class="flex flex-col justify-center">
+                                            <h6 class="mb-0 leading-normal text-sm">
+                                                <a href="{% url 'api:pr_detail_view' pr.id %}"
+                                                    target="_blank"
+                                                    class="text-blue-600 hover:text-blue-800 underline">
+                                                    Xem / View
+                                                </a>
+                                            </h6>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="70" class="text-center py-4">Chưa có phiếu.</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                        <!-- Phân trang -->
+                        <div class="mt-4">
+                          {% if prs.has_previous %}
+                              <a href="?page=1&search={{ search_query }}" class="px-3 py-1 border">First</a>
+                              <a href="?page={{ prs.previous_page_number }}&search={{ search_query }}" class="px-3 py-1 border">Previous</a>
+                          {% endif %}
+              
+                          <span class="px-3 py-1 border">Page {{ prs.number }} / {{ prs.paginator.num_pages }}</span>
+              
+                          {% if prs.has_next %}
+                              <a href="?page={{ prs.next_page_number }}&search={{ search_query }}" class="px-3 py-1 border">Next</a>
+                              <a href="?page={{ prs.paginator.num_pages }}&search={{ search_query }}" class="px-3 py-1 border">Last</a>
+                          {% endif %}
+                      </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% include 'includes/footer.html' %}
+</div>
+{% endblock content %}

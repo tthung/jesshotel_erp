@@ -1,0 +1,217 @@
+{% extends 'layouts/base.html' %}
+{% load static %}
+
+{% block content %}
+<!-- cards -->
+<div class="w-full px-6 py-6 mx-auto">
+    <!-- cards row 4 -->
+    <div class="flex flex-wrap my-6 -mx-3">
+        <!-- card 1 -->
+        <div class="w-full max-w-full px-3 mt-0 mb-6 md:mb-0 md:flex-none lg:flex-none">
+            <div class="border-black/12.5 shadow-soft-xl relative flex min-w-0 flex-col break-words rounded-2xl border-0 border-solid bg-white bg-clip-border">
+                <div class="border-black/12.5 mb-0 rounded-t-2xl border-b-0 border-solid bg-white p-6 pb-0">
+                    <div class="flex flex-wrap mt-0 -mx-3">
+                        <div class="flex-none w-7/12 max-w-full px-3 mt-0 lg:w-1/2 lg:flex-none">
+                            <h6>Room</h6>
+                            <div class="w-40 mb-4">
+                                <button onclick="openModal()"
+                                    class="inline-block w-full px-6 py-3 font-bold text-center text-white uppercase align-middle transition-all bg-transparent border-0 rounded-lg cursor-pointer shadow-soft-md bg-x-25 bg-150 leading-pro text-xs ease-soft-in tracking-tight-soft bg-gradient-to-tl from-green-600 to-cyan-400 hover:scale-102 hover:shadow-soft-xs active:opacity-85">
+                                    Add Room
+                                </button> 
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="flex-auto p-6 px-0 pb-2">
+                    <div class="overflow-x-auto">
+                        <table class="items-center w-full mb-0 align-top border-gray-200 text-slate-500">
+                            <thead class="align-bottom">
+                                <tr>
+                                    <th class="px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b border-l border-r letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">ID</th>
+                                    <th class="px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b border-r letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Room</th>
+                                    <th class="px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b border-r letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Location</th>
+                                    <th class="px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b border-r letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Location Point</th>
+                                    <th class="px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b border-r letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Time Clean Checkout</th>
+                                    <th class="px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b border-r letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Time Clean Stay</th>
+                                    <th class="px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b border-r letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Active</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for room_clean in room_clean %}
+                                    <tr class="cursor-pointer hover:bg-gray-100">
+                                        <td class="p-2 align-middle bg-transparent border-b border-l border-r whitespace-nowrap">
+                                            <button onclick="openEditModal({{ room_clean.id }}, '{{ room_clean.room }}', '{{ room_clean.location.id }}', '{{ room_clean.location_point.id }}', '{{ room_clean.time_clean_checkout }}', '{{ room_clean.time_clean_stay }}', '{{ room_clean.is_active|yesno:'true,false' }}')"
+                                                class="text-blue-600 hover:text-blue-800 font-semibold">
+                                                {{ room_clean.id }}
+                                            </button>
+                                        </td>
+                                        <td class="p-2 align-middle bg-transparent border-b border-r whitespace-nowrap">
+                                            <div class="flex flex-col justify-center">
+                                                <h6 class="mb-0 leading-normal text-sm">{{ room_clean.room }}</h6>
+                                            </div>
+                                        </td>
+                                        <td class="p-2 align-middle bg-transparent border-b border-r whitespace-nowrap">
+                                            <div class="flex flex-col justify-center">
+                                                <h6 class="mb-0 leading-normal text-sm">{{ room_clean.location.name }}</h6>
+                                            </div>
+                                        </td>
+                                        <td class="p-2 align-middle bg-transparent border-b border-r whitespace-nowrap">
+                                            <div class="flex flex-col justify-center">
+                                                <h6 class="mb-0 leading-normal text-sm">{{ room_clean.location_point.name }}</h6>
+                                            </div>
+                                        </td>
+                                        <td class="p-2 align-middle bg-transparent border-b border-r whitespace-nowrap">
+                                            <div class="flex flex-col justify-center">
+                                                <h6 class="mb-0 leading-normal text-sm">{{ room_clean.time_clean_checkout | default_if_none:"" }}</h6>
+                                            </div>
+                                        </td>
+                                        <td class="p-2 align-middle bg-transparent border-b border-r whitespace-nowrap">
+                                            <div class="flex flex-col justify-center">
+                                                <h6 class="mb-0 leading-normal text-sm">{{ room_clean.time_clean_stay | default_if_none:"" }}</h6>
+                                            </div>
+                                        </td>
+                                        <td class="p-2 align-middle bg-transparent border-b border-r whitespace-nowrap">
+                                            <div class="flex flex-col justify-center">
+                                                {% if room_clean.is_active %}
+                                                    <img class="w-4 h-4" src="{% static 'admin/img/icon-yes.svg' %}" alt="True" title="Active">
+                                                {% else %}
+                                                    <img class="w-4 h-4" src="{% static 'admin/img/icon-no.svg' %}" alt="False" title="Inactive">
+                                                {% endif %}
+                                            </div>
+                                        </td>           
+                                    </tr>
+                                {% empty %}
+                                    <tr>
+                                        <td colspan="5" class="border border-gray-300 px-4 py-2 text-center text-gray-500">No room clean available</td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% include 'includes/footer.html' %}
+    <!-- Pop-up View for Sub-tasks -->
+    <div id="addModal" class="fixed inset-0 hidden items-center justify-center bg-opacity-50">
+        <div class="bg-white rounded-lg p-6 shadow-xl">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-lg font-semibold">Add New Room</h3>
+            </div>
+            <form id="addRoomCleanForm" method="POST" action="{% url 'information:add_room_clean' %}">
+                {% csrf_token %}
+                
+                <label class="block mb-2 text-sm font-medium">Room</label>
+                <input type="text" name="room" class="w-full px-3 py-2 border rounded-lg mb-4" required>
+    
+                <label class="block mb-2 text-sm font-medium">Location</label>
+                <select name="location" class="border-2 border-gray-300 rounded w-full p-2 mb-4">
+                    <option value="">Select Location</option>
+                    {% for area_clean in area_clean %}
+                    <option value="{{ area_clean.id }}">{{ area_clean.name }}</option>
+                    {% endfor %}
+                </select>
+
+                <label class="block mb-2 text-sm font-medium">Location Point</label>
+                <select name="location_point" class="border-2 border-gray-300 rounded w-full p-2 mb-4">
+                    <option value="">Select Location Point</option>
+                    {% for location_point in location_point %}
+                    <option value="{{ location_point.id }}">{{ location_point.name }}</option>
+                    {% endfor %}
+                </select>
+
+                <label class="block mb-2 text-sm font-medium">Time Clean Checkout</label>
+                <input type="text" name="time_clean_checkout" class="w-full px-3 py-2 border rounded-lg mb-4">
+    
+                <label class="block mb-2 text-sm font-medium">Time Clean Stay</label>
+                <input type="text" name="time_clean_stay" class="w-full px-3 py-2 border rounded-lg mb-4">
+    
+                <label class="block mb-2 text-sm font-medium">Active</label>
+                <input type="checkbox" name="active" class="mr-2"> Active </input>
+    
+                <div class="flex justify-end">
+                    <div class="w-30 px-1">
+                        <button type="button" onclick="closeModal()" class="inline-block w-full px-6 py-3 font-bold text-center text-white uppercase align-middle transition-all bg-transparent border-0 rounded-lg cursor-pointer shadow-soft-md bg-x-25 bg-150 leading-pro text-xs ease-soft-in tracking-tight-soft bg-gradient-to-tl from-red-600 to-slate-300 hover:scale-102 hover:shadow-soft-xs active:opacity-85" >Cancel</button>
+                    </div>
+                    <div class="w-30 px-1">
+                        <button type="submit" class="inline-block w-full px-6 py-3 font-bold text-center text-white uppercase align-middle transition-all bg-transparent border-0 rounded-lg cursor-pointer shadow-soft-md bg-x-25 bg-150 leading-pro text-xs ease-soft-in tracking-tight-soft bg-gradient-to-tl from-green-600 to-cyan-400 hover:scale-102 hover:shadow-soft-xs active:opacity-85" >Add</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+    <!-- Pop-up View for Edit -->
+    <div id="editModal" class="fixed inset-0 hidden items-center justify-center bg-opacity-50">
+        <div class="bg-white rounded-lg p-6 shadow-xl">
+            <h3 class="text-lg font-semibold mb-4">Edit Room</h3>
+            <form id="editRoomCleanForm" method="POST" action="{% url 'information:edit_room_clean' %}">
+                {% csrf_token %}
+                
+                <input type="hidden" name="room_clean_id" id="edit_room_clean_id">
+    
+                <label class="block mb-2 text-sm font-medium">Room</label>
+                <input type="text" name="room" id="edit_room_clean_name" class="w-full px-3 py-2 border rounded-lg mb-4" required>
+    
+                <label class="block mb-2 text-sm font-medium">Location</label>
+                <select name="location" id="edit_room_clean_location" class="border-2 border-gray-300 rounded w-full p-2 mb-4">
+                    <option value="">Select Location</option>
+                    {% for area_clean in area_clean %}
+                    <option value="{{ area_clean.id }}">{{ area_clean.name }}</option>
+                    {% endfor %}
+                </select>
+
+                <label class="block mb-2 text-sm font-medium">Location Point</label>
+                <select name="location_point" id="edit_room_clean_location_point" class="border-2 border-gray-300 rounded w-full p-2 mb-4">
+                    <option value="">Select Location Point</option>
+                    {% for location_point in location_point %}
+                    <option value="{{ location_point.id }}">{{ location_point.name }}</option>
+                    {% endfor %}
+                </select>
+    
+                <label class="block mb-2 text-sm font-medium">Time Clean Checkout</label>
+                <input type="text" name="time_clean_checkout" id="edit_room_clean_time_clean_checkout" class="w-full px-3 py-2 border rounded-lg mb-4" required>
+    
+                <label class="block mb-2 text-sm font-medium">Time Clean Stay</label>
+                <input type="text" name="time_clean_stay" id="edit_room_clean_time_clean_stay" class="w-full px-3 py-2 border rounded-lg mb-4" required>
+    
+                <label class="block mb-2 text-sm font-medium">Active</label>
+                <input type="checkbox" name="active" id="edit_room_clean_active" class="mr-2"> Active
+    
+                <div class="flex justify-end mt-4">
+                    <div class="w-30 px-1">
+                        <button type="button" onclick="closeEditModal()" class="inline-block w-full px-6 py-3 font-bold text-center text-white uppercase align-middle transition-all bg-transparent border-0 rounded-lg cursor-pointer shadow-soft-md bg-x-25 bg-150 leading-pro text-xs ease-soft-in tracking-tight-soft bg-gradient-to-tl from-red-600 to-slate-300 hover:scale-102 hover:shadow-soft-xs active:opacity-85" >Cancel</button>
+                    </div>
+                    <div class="w-30 px-1">
+                        <button type="submit" class="inline-block w-full px-6 py-3 font-bold text-center text-white uppercase align-middle transition-all bg-transparent border-0 rounded-lg cursor-pointer shadow-soft-md bg-x-25 bg-150 leading-pro text-xs ease-soft-in tracking-tight-soft bg-gradient-to-tl from-green-600 to-cyan-400 hover:scale-102 hover:shadow-soft-xs active:opacity-85" >Save</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+    <!-- End Pop-up View for Edit -->    
+</div>
+
+<script>
+    function openModal() {
+        document.getElementById('addModal').classList.remove('hidden');
+    }
+    function closeModal() {
+        document.getElementById('addModal').classList.add('hidden');
+    }
+    function closeEditModal() {
+        document.getElementById('editModal').classList.add('hidden');
+    }
+
+    function openEditModal(id, name, location, location_point, time_clean_checkout, time_clean_stay, is_active) {
+        document.getElementById('edit_room_clean_id').value = id;
+        document.getElementById('edit_room_clean_name').value = name;
+        document.getElementById('edit_room_clean_location').value = location;
+        document.getElementById('edit_room_clean_location_point').value = location_point;
+        document.getElementById('edit_room_clean_time_clean_checkout').value = time_clean_checkout;
+        document.getElementById('edit_room_clean_time_clean_stay').value = time_clean_stay;
+        document.getElementById('edit_room_clean_active').checked = is_active === "true";
+        document.getElementById('editModal').classList.remove('hidden');
+    }
+</script>
+{% endblock content %}

@@ -1,0 +1,711 @@
+{% extends 'layouts/base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="w-full px-6 py-6 mx-auto">
+  <div class="flex flex-wrap my-6 -mx-3">
+    <div class="w-full max-w-full px-3">
+      <div class="shadow-soft-xl relative flex flex-col rounded-2xl bg-white">
+
+        <!-- Top bar -->
+        <div class="flex items-center justify-between p-4 border-b">
+          <div class="flex flex-col items-left gap-2">
+            <h1 class="text-xl font-semibold">{{ board.name }} – Kanban</h1>
+            <div class="flex items-center gap-2">
+              <!-- FORM LỌC THÁNG (auto change, không cần Apply) -->
+              <form id="monthForm" method="get" action="." class="flex items-center gap-2">
+                <input type="month" name="month" class="border rounded px-2 py-1 text-sm" value="{{ filter_ym }}">
+              </form>
+            </div>
+          </div>
+
+          <!-- [+] Add column button -->
+          {% if user.is_superuser %}
+            <div class="relative z-20">
+              <button id="btn-open-new-col" class="inline-flex bg-white text-black items-center gap-2 px-3 py-1.5 text-sm rounded-lg border hover:bg-gray-50">
+                <i class="fa-duotone fa-solid fa-plus w-4 h-4"></i>
+                Column
+              </button>
+
+              <!-- Inline input (POST) -->
+              <form id="new-col" class="hidden absolute right-0 mt-2 w-100 bg-white border rounded-xl p-2 shadow">
+                {% csrf_token %}
+                <input type="hidden" name="board_id" value="{{ board.id }}">
+                <input name="name" autocomplete="off" class="w-full border rounded-md px-2 py-1 text-sm" placeholder="Column name">
+                <div class="mt-2 flex items-center justify-end gap-2">
+                  <button type="button" id="btn-cancel-new-col" class="p-2 rounded text-black hover:bg-gray-100" title="Cancel">
+                    <i class="fa-duotone fa-solid fa-xmark"></i>
+                  </button>
+                  <button type="submit" class="p-2 rounded text-black hover:bg-gray-100" title="Create">
+                    <i class="fa-duotone fa-solid fa-arrow-turn-down-left"></i>
+                  </button>
+                </div>
+              </form>
+            </div>
+          {% endif %}
+
+        </div>
+
+        <!-- Columns -->
+        <div class="h-200 p-4 overflow-x-auto">
+          <div id="columns" class="flex flex-nowrap gap-4" data-now-ym="{{ now_ym }}">
+            {% for col in columns %}
+            <div class="kan-col w-80 shrink-0 gap-4 py-2 bg-gray-50 rounded-xl border shadow-sm flex flex-col min-h-[420px]"
+                 data-col-id="{{ col.id }}"
+                 data-col-slug="{{ col.slug }}">
+              <div class="flex items-center justify-between px-3 py-2">
+                <div class="text-xs font-semibold tracking-wide text-gray-600 uppercase">
+                  {{ col.name }}
+                </div>
+                <div class="flex items-center gap-2">
+                  <span class="col-count text-[11px] px-2 py-0.5 rounded-full bg-white border text-gray-600">
+                    {{ col.count_filtered }}
+                  </span>
+                  <button class="btn-open-new-card p-2 rounded text-black hover:bg-gray-100" title="Create card">
+                    <i class="fa-duotone fa-solid fa-plus"></i>
+                  </button>
+                </div>
+              </div>
+
+              <!-- form tạo card (POST) -->
+              <div class="new-card-wrap hidden bg-white border rounded-xl p-2 shadow" style="overflow:visible">
+                <form class="new-card px-3 pb-2">
+                  {% csrf_token %}
+                  <input type="hidden" name="board_id" value="{{ board.id }}">
+                  <input type="hidden" name="column_id" value="{{ col.id }}">
+                  <div class="flex flex-col gap-2 bg-gray-100">
+                    <input name="title" autocomplete="off" class="flex-1 border rounded px-2 py-1 text-sm" placeholder="What need to be done?">
+                    <div class="flex items-center justify-between gap-2">
+                      <div class="flex items-center gap-2">
+                        <button type="button" class="btn-toggle-date p-2 rounded text-black hover:bg-gray-100" title="Pick date">
+                          <i class="fa-duotone fa-calendar-day"></i>
+                        </button>
+                        <button type="button" class="btn-toggle-user p-2 rounded text-black hover:bg-gray-100" title="Assign user">
+                          <i class="fa-duotone fa-user-plus"></i>
+                        </button>
+                      </div>
+                      <div class="flex items-center gap-2">
+                        <button type="submit" class="p-2 rounded text-black hover:bg-gray-100" title="Create">
+                          <i class="fa-duotone fa-arrow-turn-down-left"></i>
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
+                    <div class="opt-date hidden">
+                      <input type="date" name="date_assign" class="w-full border rounded px-2 py-1 text-sm"/>
+                    </div>
+                    <div class="opt-user hidden">
+                      <select name="assignee_id" class="choices-multi w-full border rounded px-2 py-1 text-sm">
+                        <option value="">(Auto: creator)</option>
+                        {% for u in users %}
+                          <option value="{{ u.id }}">{{ u.name }}</option>
+                        {% endfor %}
+                      </select>
+                    </div>
+                  </div>
+                </form>
+              </div>
+
+              <!-- list cards -->
+              <ul class="card-list flex-1 px-3 pb-3 space-y-4" data-col="{{ col.id }}">
+                {% for card in col.cards_filtered %}
+                  <li class="kan-card mt-4 rounded-lg border bg-white p-3 py-5 shadow hover:shadow-md transition cursor-grab" data-card-id="{{ card.id }}" data-detail-url="{% url 'kanban:card_detail' card.id %}">
+                    <div class="flex flex-col items-start justify-between">
+                      <div class="flex items-center justify-between w-full">
+                        <h5 class="js-title text-base font-medium leading-5 p-2">{{ card.title }}</h5>
+                        {% if card.date_assign %}
+                          <h6 class="js-date text-sm text-gray-500 p-2">{{ card.date_assign|date:"d/m/Y" }}</h6>
+                        {% endif %}
+                      </div>
+                      <div class="flex items-center justify-between w-full">
+                        {% if card.assignee %}
+                          <h6 class="js-assignee text-sm text-gray-500 mt-1 px-2 pb-2">{{ card.assignee.name }}</h6>
+                        {% endif %}
+                      </div>
+                    </div>
+                  </li>
+                {% empty %}
+                  <li class="no-cards text-sm text-gray-500 italic px-3">No cards</li>
+                {% endfor %}
+              </ul>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  {% include 'includes/footer.html' %}
+
+  <!-- Card Detail Modal -->
+  <div id="detailModal" class="flex fixed inset-0 items-center justify-center bg-opacity-50 hidden mx-auto w-full h-full">
+    <div class="border-black/12.5 shadow-soft-xl relative flex min-w-0 flex-col break-words rounded-2xl border-0 border-solid bg-white bg-clip-border">
+      <div class="flex items-center justify-between border-black/12.5 mb-0 rounded-t-2xl border-b-0 border-solid p-6 pb-0 bg-teal-500">
+        <h3 class="text-lg font-semibold">Card Detail</h3>
+        <button id="close-card-modal" class="p-2 rounded text-black hover:bg-gray-100" title="Close">
+          <i class="fa-duotone fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div class="flex-auto px-0 pb-6">
+        <div class="flex-wrap mt-0 p-6">
+          <form id="card-detail-form" class="space-y-4" enctype="multipart/form-data">
+            {% csrf_token %}
+            <input type="hidden" name="card_id" id="card_id">
+            <div>
+              <label class="block mb-2 text-sm font-medium">Title</label>
+              <input type="text" name="title" id="card_title" class="w-full px-3 py-2 border rounded-lg mb-4"/>
+            </div>
+            <div>
+              <label class="block mb-2 text-sm font-medium">Description</label>
+              <textarea name="description" id="card_description" class="w-full px-3 py-2 border rounded-lg mb-4"></textarea>
+            </div>
+            <div class="grid grid-cols-2 gap-4">
+              <div>
+                <label class="block mb-2 text-sm font-medium">Assignee</label>
+                <select name="assignee_id" id="card_assignee" class="choices-multi w-full px-3 py-2 border rounded-lg mb-4">
+                  <option value="">(Unassigned)</option>
+                  {% for u in users %}
+                    <option value="{{ u.id }}">{{ u.name }}</option>
+                  {% endfor %}
+                </select>
+              </div>
+              <div>
+                <label class="block mb-2 text-sm font-medium">Date assign</label>
+                <input type="date" name="date_assign" id="card_date_assign" class="w-full px-3 py-2 border rounded-lg mb-4"/>
+              </div>
+              <div>
+                <label class="block mb-2 text-sm font-medium">Due date</label>
+                <input type="date" name="due_date" id="card_due_date" class="w-full px-3 py-2 border rounded-lg mb-4"/>
+              </div>
+            </div>
+
+            <div>
+              <label class="block mb-2 text-sm font-medium">Upload images/files</label>
+              <input type="file" name="attachments" id="card_attachments" multiple class="block w-full px-3 py-2 border rounded-lg mb-4"/>
+            </div>
+
+            <!-- Attachments -->
+            <div class="mt-4 overflow-auto h-50 w-100">
+              <button id="attToggle" type="button" class="flex items-center gap-2 text-sm font-semibold" aria-expanded="true">
+                <span class="i-caret">▾</span>
+                Attachments 
+                <span id="attCount" class="ml-2 inline-flex items-center justify-center rounded bg-gray-200 px-1.5 py-0.5 text-[11px]"></span>
+              </button>
+              <div id="attRow" class="mt-2 overflow-x-auto whitespace-nowrap pb-2"></div>
+            </div>
+
+            <div class="flex justify-end mt-4">
+              <div class="w-30 px-1">
+                <button type="button" id="btn-delete-card" class="inline-block w-full px-6 py-3 font-bold text-center text-white uppercase align-middle transition-all bg-transparent border-0 rounded-lg cursor-pointer shadow-soft-md bg-x-25 bg-150 leading-pro text-xs ease-soft-in tracking-tight-soft bg-gradient-to-tl from-red-600 to-slate-300 hover:scale-102 hover:shadow-soft-xs active:opacity-85">Delete</button>
+              </div>
+              <div class="w-30 px-1">
+                <button type="submit" class="inline-block w-full px-6 py-3 font-bold text-center text-white uppercase align-middle transition-all bg-transparent border-0 rounded-lg cursor-pointer shadow-soft-md bg-x-25 bg-150 leading-pro text-xs ease-soft-in tracking-tight-soft bg-gradient-to-tl from-green-600 to-cyan-400 hover:scale-102 hover:shadow-soft-xs active:opacity-85">Update</button>
+              </div>
+            </div>
+          </form>               
+        </div>
+      </div>            
+    </div>
+  </div>
+
+  <!-- PhotoSwipe root -->
+  <div class="pswp z-9999" tabindex="-1" role="dialog" aria-hidden="true"></div>
+</div>
+
+<script>
+  // ---------- Auto change month (no Apply) ----------
+  (function () {
+    const form = document.getElementById('monthForm');
+    const input = form?.querySelector('input[name="month"]');
+    if (!input) return;
+    function navigateToMonth() {
+      const v = input.value;
+      const url = new URL(location.href);
+      if (v) url.searchParams.set('month', v); else url.searchParams.delete('month');
+      location.href = url.toString();
+    }
+    input.addEventListener('change', navigateToMonth);
+    input.addEventListener('input', (e) => { if (e.target.value && e.target.value.length === 7) navigateToMonth(); });
+  })();
+
+  // ---------- Helpers ----------
+  function fmtDMY(iso) {
+    if (!iso) return '';
+    const [y, m, d] = iso.split('-');
+    return [d, m, y].join('/');
+  }
+
+  // ---------- Choices (lazy init) ----------
+  const userChoicesInstances = {};
+  function ensureChoices(selectEl) {
+    if (!selectEl) return null;
+    if (!selectEl.id) selectEl.id = 'choices-' + Math.random().toString(36).slice(2);
+    if (userChoicesInstances[selectEl.id]) return userChoicesInstances[selectEl.id];
+    try {
+      const inst = new Choices(selectEl, {
+        removeItemButton: true,
+        placeholder: true,
+        placeholderValue: 'Select employees...',
+        searchPlaceholderValue: 'Type to search...',
+        shouldSort: false,
+        position: 'bottom'
+      });
+      userChoicesInstances[selectEl.id] = inst;
+      try { inst.containerOuter.element.style.zIndex = '60'; } catch(_) {}
+      return inst;
+    } catch (e) {
+      console.error('Choices init error:', e);
+      return null;
+    }
+  }
+  (function initInitialChoices() {
+    document.querySelectorAll('select.choices-multi#card_assignee').forEach(ensureChoices);
+  })();
+
+  // ---------- Sortable ----------
+  function initSortable() {
+    document.querySelectorAll(".card-list").forEach(list => {
+      if (list._sortable) return;
+      list._sortable = new Sortable(list, {
+        group: "kanban",
+        animation: 150,
+        ghostClass: "opacity-50",
+        draggable: ".kan-card",
+        filter: ".no-cards",
+        onEnd: onMoved
+      });
+    });
+  }
+  initSortable();
+
+  function getSelectedMonth() {
+    const qsMonth = new URLSearchParams(location.search).get('month');
+    if (qsMonth) return qsMonth;
+    const inputMonth = document.querySelector('input[name="month"]')?.value;
+    if (inputMonth) return inputMonth;
+    return "{{ filter_ym }}";
+  }
+  function isViewingCurrentMonth() {
+    const nowYM = document.getElementById('columns')?.dataset.nowYm || "{{ now_ym }}";
+    return getSelectedMonth() === nowYM;
+  }
+
+  async function onMoved(evt) {
+    const toList = evt.to;
+    toList.querySelector('.no-cards')?.remove();
+    const cardEl        = evt.item;
+    const card_id       = cardEl.dataset.cardId;
+    const to_column_id  = toList.dataset.col;
+    const new_position  = typeof evt.newIndex === 'number' ? evt.newIndex : Array.from(toList.querySelectorAll('.kan-card')).indexOf(cardEl);
+    const month         = getSelectedMonth();
+
+    const r = await fetch("{% url 'kanban:card_move' %}", {
+      method: "POST",
+      headers: { "X-CSRFToken": "{{ csrf_token }}", "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8" },
+      body: new URLSearchParams({card_id, to_column_id, new_position, month}).toString()
+    });
+    const json = await r.json().catch(() => ({}));
+    if (!r.ok || !json.ok) { location.reload(); return; }
+
+    const fromCol = document.querySelector(`[data-col-id="${json.from_column_id}"]`);
+    const toCol   = document.querySelector(`[data-col-id="${json.to_column_id}"]`);
+    const fromBadge = fromCol && fromCol.querySelector('.col-count');
+    if (fromBadge) fromBadge.textContent = json.from_count_filt;
+    const toBadge = toCol && toCol.querySelector('.col-count');
+    if (toBadge) toBadge.textContent = json.to_count_filt;
+
+    const fromSlug = fromCol?.dataset.colSlug;
+    const toSlug   = toCol?.dataset.colSlug;
+    if (!isViewingCurrentMonth() && (fromSlug === 'done' || toSlug === 'done')) { cardEl.remove(); }
+
+    if (Number(json.from_count_filt) === 0 && fromCol) {
+      const ul = fromCol.querySelector('.card-list');
+      if (ul && !ul.querySelector('.no-cards')) {
+        const li = document.createElement('li');
+        li.className = 'no-cards text-sm text-gray-500 italic px-3';
+        li.textContent = 'No cards';
+        ul.appendChild(li);
+      }
+    }
+  }
+
+  // ---------- New Column (POST) ----------
+  const btnOpenNewCol = document.getElementById("btn-open-new-col");
+  const formNewCol = document.getElementById("new-col");
+  const btnCancelNewCol = document.getElementById("btn-cancel-new-col");
+  btnOpenNewCol?.addEventListener("click", () => {
+    formNewCol.classList.remove("hidden");
+    formNewCol.querySelector("input[name=name]").focus();
+  });
+  btnCancelNewCol?.addEventListener("click", () => {
+    formNewCol.reset();
+    formNewCol.classList.add("hidden");
+  });
+  formNewCol?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const data = new FormData(formNewCol);
+    const r = await fetch("{% url 'kanban:column_create' %}", {
+      method: "POST",
+      headers: {"X-CSRFToken": "{{ csrf_token }}", "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8"},
+      body: new URLSearchParams([...data]).toString()
+    });
+    const json = await r.json();
+    if (json.ok) location.reload();
+  });
+
+  // ---------- Inline create card (POST) ----------
+  function wireColumn(colEl) {
+    const btnOpen = colEl.querySelector(".btn-open-new-card");
+    const wrap    = colEl.querySelector(".new-card-wrap");
+    const form    = wrap.querySelector(".new-card");
+    const btnToggleDate = form.querySelector(".btn-toggle-date");
+    const btnToggleUser = form.querySelector(".btn-toggle-user");
+    const optDate = form.querySelector(".opt-date");
+    const optUser = form.querySelector(".opt-user");
+    const selUser = optUser.querySelector("select");
+
+    function closeForm() {
+      try { ensureChoices(selUser)?.hideDropdown(); } catch(_) {}
+      form.reset();
+      optDate.classList.add("hidden");
+      optUser.classList.add("hidden");
+      wrap.classList.add("hidden");
+    }
+    function openForm() {
+      document.querySelectorAll(".new-card-wrap:not(.hidden)").forEach(w => {
+        if (w !== wrap) { w.querySelector("form")?.reset(); w.classList.add("hidden"); }
+      });
+      wrap.classList.remove("hidden");
+      form.querySelector("input[name=title]").focus();
+    }
+
+    btnOpen.addEventListener("click", openForm);
+    btnToggleDate.addEventListener("click", () => {
+      optDate.classList.toggle("hidden");
+      if (!optDate.classList.contains("hidden")) optDate.querySelector("input[type=date]").focus();
+    });
+    btnToggleUser.addEventListener("click", () => {
+      optUser.classList.toggle("hidden");
+      if (!optUser.classList.contains("hidden")) {
+        const inst = ensureChoices(selUser);
+        try { inst?.showDropdown(); } catch(_) {}
+        try { inst?.input?.element?.focus(); } catch(_) {}
+      }
+    });
+
+    wrap.addEventListener("click", (e) => e.stopPropagation());
+    wrap.addEventListener("mousedown", (e) => { if (e.target.closest(".choices")) e.stopPropagation(); });
+
+    function onDocClick(e) {
+      if (wrap.classList.contains("hidden")) return;
+      const inWrap    = e.target.closest(".new-card-wrap");
+      const inChoices = e.target.closest(".choices");
+      const onOpenBtn = btnOpen.contains(e.target);
+      if (inWrap || inChoices || onOpenBtn) return;
+      closeForm();
+    }
+    document.addEventListener("click", onDocClick);
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !wrap.classList.contains("hidden")) closeForm(); });
+
+    // Submit tạo card
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const data = new FormData(form);
+      const ul   = colEl.querySelector(".card-list");
+      const r = await fetch("{% url 'kanban:card_create' %}", {
+        method: "POST",
+        headers: {"X-CSRFToken": "{{ csrf_token }}", "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8"},
+        body: new URLSearchParams([...data]).toString()
+      });
+      const json = await r.json().catch(() => ({}));
+      if (json.ok) {
+        colEl.querySelector('.col-count').textContent = json.column_count;
+        const li = document.createElement("li");
+        li.className = "kan-card mt-4 rounded-lg border bg-white p-3 py-5 shadow hover:shadow-md transition cursor-grab";
+        li.dataset.cardId = json.card_id;
+        li.dataset.detailUrl = `{% url 'kanban:card_detail' 0 %}`.replace(/0\/$/, `${json.card_id}/`);
+        const assigneeLine = json.assignee_display ? `<h6 class="js-assignee text-sm text-gray-500 mt-1 px-2 pb-2">${json.assignee_display}</h6>` : "";
+        const dateText = json.date_assign_display ? json.date_assign_display : (json.date_assign ? fmtDMY(String(json.date_assign).slice(0,10)) : "");
+        const dateLine = dateText ? `<h6 class="js-date text-sm text-gray-500 p-2">${dateText}</h6>` : "";
+        li.innerHTML = `<div class="flex items-center justify-between"><h5 class="js-title text-base font-medium leading-5 p-2">${json.title}</h5>${dateLine}</div>${assigneeLine}`;
+        ul.appendChild(li);
+        ul.querySelector('.no-cards')?.remove();
+        Swal.fire({toast:true,position:'top-end',icon:'success',title:'Card created',showConfirmButton:false,timer:1200});
+        closeForm(); initSortable();
+      } else {
+        Swal.fire({toast:true,position:'top-end',icon:'error',title:'Error',showConfirmButton:false,timer:1200});
+      }
+    });
+  }
+  document.querySelectorAll(".kan-col").forEach(wireColumn);
+
+  // ---------- Card detail (delegation) ----------
+  document.getElementById("columns")?.addEventListener("click", (e) => {
+    const li = e.target.closest(".kan-card");
+    if (!li) return;
+    const url = li.dataset.detailUrl;
+    if (url) openCardModal(url);
+  });
+
+  function openCardModal(url) {
+    fetch(url).then(r => r.json()).then(async data => {
+      if (!data.ok) return;
+      document.getElementById("card_id").value = data.card.id;
+      document.getElementById("card_title").value = data.card.title || "";
+      document.getElementById("card_description").value = data.card.description || "";
+      document.getElementById("card_date_assign").value = data.card.date_assign || "";
+      document.getElementById("card_due_date").value = data.card.due_date || "";
+      const sel = document.getElementById("card_assignee");
+      const modalChoices = ensureChoices(sel);
+      const assigneeId = data.card.assignee_id ? String(data.card.assignee_id) : "";
+      if (modalChoices && typeof modalChoices.setChoiceByValue === "function") {
+        modalChoices.setChoiceByValue(assigneeId);
+      } else {
+        sel.value = assigneeId;
+        sel.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+      await renderAttachments(data.attachments || []);
+      document.getElementById("detailModal").classList.remove("hidden");
+    });
+  }
+  document.getElementById("close-card-modal")?.addEventListener("click", () => {
+    document.getElementById("detailModal").classList.add("hidden");
+  });
+
+  // ---------- UPDATE CARD (PATCH DOM SAU KHI LƯU) ----------
+  document.getElementById('card-detail-form')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const id  = document.getElementById('card_id').value;
+    const url = `{% url 'kanban:card_update' 0 %}`.replace(/0\/$/, `${id}/`);
+    const fd  = new FormData(e.target);
+
+    const r = await fetch(url, { method: 'POST', headers: { 'X-CSRFToken': "{{ csrf_token }}" }, body: fd });
+    const json = await r.json().catch(() => ({}));
+
+    if (json.ok) {
+      const li = document.querySelector(`.kan-card[data-card-id="${id}"]`);
+      if (li) {
+        // ----- TITLE (dùng textContent cho chắc) -----
+        const newTitle = (document.getElementById('card_title').value || '').trim() || '(Untitled)';
+        const titleEl  = li.querySelector('h5.js-title') || li.querySelector('.js-title');
+        if (titleEl) {
+          titleEl.textContent = newTitle;        // <-- đổi sang textContent
+        } else {
+          // fallback cực đoan: tạo mới nếu thiếu
+          const row = li.querySelector('.flex.items-center.justify-between');
+          const h5  = document.createElement('h5');
+          h5.className = 'js-title text-base font-medium leading-5 p-2';
+          h5.textContent = newTitle;
+          row?.prepend(h5);
+        }
+    
+        // ----- DATE -----
+        const newDateServer = json.date_assign_display || json.date_assign;
+        const newDateForm   = (document.getElementById('card_date_assign').value || '').trim();
+        const finalDateText = newDateServer ? newDateServer : (newDateForm ? fmtDMY(newDateForm) : '');
+        let dateEl = li.querySelector('.js-date');
+        if (finalDateText) {
+          if (!dateEl) {
+            dateEl = document.createElement('h6');
+            dateEl.className = 'js-date text-sm text-gray-500 p-2';
+            li.querySelector('.flex.items-center.justify-between')?.appendChild(dateEl);
+          }
+          dateEl.textContent = finalDateText;
+        } else if (dateEl) {
+          dateEl.remove();
+        }
+    
+        // ----- ASSIGNEE -----
+        let assigneeLabel = (typeof json.assignee_display === 'string') ? json.assignee_display.trim() : '';
+
+        // Fallback: lấy text option đang chọn (ổn định nhất)
+        if (!assigneeLabel) {
+          const sel = document.getElementById('card_assignee');
+          if (sel && sel.value) {
+            assigneeLabel = (sel.options[sel.selectedIndex]?.text || '').trim();
+          } else {
+            // cuối cùng mới dùng Choices (có trường hợp getValue trả rỗng)
+            const inst = sel ? userChoicesInstances[sel.id] : null;
+            if (inst?.getValue) {
+              const v = inst.getValue();
+              if (Array.isArray(v) && v.length && v[0].value) assigneeLabel = (v[0].label || '').trim();
+            }
+          }
+        }
+
+        // tìm đúng "hàng assignee" (hàng thứ 2 bên trong card)
+        const rows = li.querySelectorAll('.flex.items-center.justify-between');
+        const assigneeRow = rows[1] || li; // fallback: li nếu không tìm thấy
+
+        let asgEl = li.querySelector('.js-assignee');
+        if (assigneeLabel) {
+          if (!asgEl) {
+            asgEl = document.createElement('h6');
+            asgEl.className = 'js-assignee text-sm text-gray-500 mt-1 px-2 pb-2';
+            assigneeRow.appendChild(asgEl); // <-- CHÈN ĐÚNG HÀNG
+          }
+          asgEl.textContent = assigneeLabel;
+        } else {
+          // Chỉ xoá khi chắc chắn không có assignee (server trả null VÀ form không chọn)
+          const formHasAssignee = !!document.getElementById('card_assignee')?.value;
+          const serverHasAssigneeField = Object.prototype.hasOwnProperty.call(json, 'assignee_display');
+          if ((serverHasAssigneeField && !json.assignee_display) || !formHasAssignee) {
+            asgEl?.remove();
+          }
+        }
+      }
+    
+      document.getElementById("detailModal").classList.add("hidden");
+      Swal.fire({toast:true,position:'top-end',icon:'success',title:'Card updated',showConfirmButton:false,timer:1200});
+    } else {
+      Swal.fire({toast:true,position:'top-end',icon:'error',title:'Update failed',showConfirmButton:false,timer:1500});
+    }    
+  });
+
+  // ---------- Attachments with PhotoSwipe ----------
+  function timeAgo(iso) {
+    if (!iso) return "";
+    const s = Math.floor((Date.now() - new Date(iso).getTime()) / 1000);
+    const t = (v,u)=>`${v} ${u}${v>1?'s':''} ago`;
+    if (s < 60) return t(s,'second');
+    const m = Math.floor(s/60);  if (m < 60) return t(m,'minute');
+    const h = Math.floor(m/60);  if (h < 24) return t(h,'hour');
+    const d = Math.floor(h/24);  if (d < 7) return t(h,'day');
+    const w = Math.floor(d/7);   if (w < 5) return t(w,'week');
+    const mo= Math.floor(d/30);  if (mo<12) return t(mo,'month');
+    const y = Math.floor(d/365); return t(y,'year');
+  }
+
+  function isImage(att) {
+    const name = (att.name || '') + (att.url || '');
+    if (typeof att.is_image !== 'undefined') return !!att.is_image;
+    if (/^image\//i.test(att.content_type || '')) return true;
+    return /\.(png|jpe?g|gif|webp|bmp|svg|avif|heic)$/i.test(name);
+  }
+
+  let pswpLightbox = null;
+  function initLightbox() {
+    if (pswpLightbox) { try { pswpLightbox.destroy(); } catch(e){} pswpLightbox = null; }
+    pswpLightbox = new PhotoSwipeLightbox({ gallery: '#attRow', children: 'a[data-pswp-src]', pswpModule: PhotoSwipe });
+    pswpLightbox.init();
+  }
+
+  async function renderAttachments(list) {
+    const row   = document.getElementById("attRow");
+    const count = document.getElementById("attCount");
+    if (!row || !count) return;
+    row.innerHTML = "";
+    count.textContent = String(list?.length || 0);
+    for (const att of (list || [])) {
+      const wrap  = document.createElement("div");
+      wrap.className = "inline-flex align-top mr-2";
+      const card  = document.createElement("div");
+      card.className = "group w-28 min-w-28 rounded border bg-white hover:shadow transition px-2 pt-2 pb-2 text-center";
+      const thumb = document.createElement("div");
+      thumb.className = "mx-auto mb-1 h-16 w-16 inline-block rounded bg-gray-100 overflow-hidden relative shrink-0";
+      const name = document.createElement("div");
+      name.className = "text-xs leading-4 truncate";
+      name.title = att.name || '';
+      name.textContent = att.name || '';
+      const when = document.createElement("div");
+      when.className = "mt-0.5 text-xs text-gray-500";
+      when.textContent = timeAgo(att.uploaded_at);
+
+      if (isImage(att)) {
+        const a = document.createElement("a");
+        a.href = att.url;
+        a.setAttribute('data-pswp-src', att.url);
+        await new Promise(resolve => {
+          const imgPre = new Image();
+          imgPre.onload = () => { a.setAttribute('data-pswp-width', imgPre.naturalWidth || 1600); a.setAttribute('data-pswp-height', imgPre.naturalHeight || 1200); resolve(); };
+          imgPre.onerror = resolve;
+          imgPre.src = att.url;
+        });
+        const img = document.createElement("img");
+        img.src = att.url; img.alt = att.name || "";
+        img.className = "absolute inset-0 h-full w-full object-cover";
+        img.onerror = () => { thumb.innerHTML = '<div class="absolute inset-0 grid place-items-center text-xs text-gray-500">IMG?</div>'; };
+        thumb.appendChild(img);
+        a.appendChild(thumb);
+        card.appendChild(a);
+      } else {
+        const ph = document.createElement("div");
+        ph.className = "absolute inset-0 grid place-items-center text-xs text-gray-500";
+        ph.textContent = "FILE";
+        thumb.appendChild(ph);
+        thumb.addEventListener('click', () => window.open(att.url, '_blank'));
+        card.appendChild(thumb);
+      }
+      card.appendChild(name);
+      card.appendChild(when);
+      wrap.appendChild(card);
+      row.appendChild(wrap);
+    }
+    initLightbox();
+  }
+
+  // --- Toggle Attachments collapse/expand ---
+  (function () {
+    const btn = document.getElementById('attToggle');
+    const row = document.getElementById('attRow');
+    const caret = btn?.querySelector('.i-caret');
+    if (!btn || !row || !caret) return;
+    btn.addEventListener('click', () => {
+      const hidden = row.classList.toggle('hidden');
+      caret.textContent = hidden ? '▸' : '▾';
+      btn.setAttribute('aria-expanded', hidden ? 'false' : 'true');
+    });
+  })();
+
+  // --- Delete card ---
+  document.getElementById('btn-delete-card')?.addEventListener('click', async () => {
+    const id = document.getElementById('card_id').value;
+    if (!id) return;
+    const ok = await Swal.fire({
+      icon: 'warning',
+      title: 'Delete this card?',
+      text: 'This action cannot be undone.',
+      showCancelButton:true,
+      confirmButtonText:'Yes, delete it!',
+      cancelButtonText:'Cancel',
+      customClass:{confirmButton:'bg-teal-500 text-white px-4 py-2 rounded shadow hover:bg-teal-600', cancelButton:'bg-slate-500 text-white px-4 py-2 rounded shadow hover:bg-slate-700'},
+      buttonsStyling:false
+    }).then(r => r.isConfirmed);
+    if (!ok) return;
+
+    const url = `{% url 'kanban:card_delete' 0 %}`.replace(/0\/$/, `${id}/`);
+    const month = getSelectedMonth();
+    const r = await fetch(url, {
+      method: 'POST',
+      headers: { 'X-CSRFToken': "{{ csrf_token }}", 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' },
+      body: new URLSearchParams({month}).toString()
+    });
+    const json = await r.json();
+    if (json.ok) {
+      document.getElementById("detailModal").classList.add("hidden");
+      const li = document.querySelector(`.kan-card[data-card-id="${id}"]`);
+      if (li) {
+        const colEl = li.closest('[data-col-id]');
+        li.remove();
+        if (colEl) {
+          const badge = colEl && colEl.querySelector('.col-count');
+          if (badge) badge.textContent = json.column_count_filt;
+          const ul = colEl.querySelector('.card-list');
+          if (Number(json.column_count_filt) === 0 && ul && !ul.querySelector('.no-cards')) {
+            const empty = document.createElement('li');
+            empty.className = 'no-cards text-sm text-gray-500 italic px-3';
+            empty.textContent = 'No cards';
+            ul.appendChild(empty);
+          }
+        }
+      }
+      Swal.fire({toast:true,position:'top-end',icon:'success',title:'Card deleted',showConfirmButton:false,timer:2500});
+    } else {
+      Swal.fire({toast:true,position:'top-end',icon:'error',title:'Delete failed',showConfirmButton:false,timer:2500});
+    }
+  });
+</script>
+{% endblock content %}

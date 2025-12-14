@@ -1,0 +1,303 @@
+{% extends 'layouts/base.html' %}
+{% load static %}
+
+
+{% block content %}
+<div class="w-full px-6 py-6 mx-auto">
+  <div class="flex flex-wrap my-6 -mx-3">
+    <!-- card 1 -->
+
+    <div class="w-full max-w-full px-3 mt-0 mb-6 md:mb-0 md:flex-none lg:flex-none">
+      <div class="border-black/12.5 shadow-soft-xl relative flex min-w-0 flex-col break-words rounded-2xl border-0 border-solid bg-white bg-clip-border">
+        <div class="border-black/12.5 mb-0 rounded-t-2xl border-b-0 border-solid bg-white p-6 pb-0">
+          <div class="flex flex-wrap mt-0 -mx-3">
+            <div class="flex-none w-7/12 max-w-full px-3 mt-0 lg:w-1/2 lg:flex-none">
+              <h6>Working Hours</h6>
+              <p class="mb-0 leading-normal text-sm">
+                <i class="fa fa-check text-cyan-500"></i>
+                <span class="ml-1 font-semibold">Total Work Hours:</span>
+                {{ sum_work_hours }} hours
+              </p>
+            </div>
+          </div>
+          <div class="flex flex-wrap mt-0 -mx-3 p-6">
+            <form method="get" action="" class="flex flex-wrap items-center gap-4 w-full">
+              <div class="flex flex-wrap gap-4">
+                <label for="month_from">Month:</label>
+                <input type="month" id="month_from" name="month_from" value="{{ month_from }}" class="border px-4 py-2 rounded h-10" />
+                {% if is_admin or is_manager %}
+                <label for="user">Employee:</label>
+                <select name="user" id="user" class="choices-multi border border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500">
+                    <option value="all" {% if selected_user == "all" %}selected{% endif %}>All</option>
+                    {% for user in users %}
+                        <option value="{{ user.id }}" {% if selected_user == user.id|stringformat:"s" %}selected{% endif %}>
+                            {{ user.name }}
+                        </option>
+                    {% endfor %}
+                </select>
+
+                <label for="group">Group:</label>
+                <select name="group" id="group" class="border border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 h-10">
+                    <option value="">Select</option>
+                    {% for group in groups %}
+                        <option value="{{ group.name }}" {% if group_filter == group.name %}selected{% endif %}>{{ group.name }}</option>
+                    {% endfor %}
+                </select>
+
+                <button type="submit" name="export" value="1"
+                      class="inline-block w-40 h-10 px-6 py-3 font-bold text-center text-white uppercase align-middle transition-all bg-transparent border-0 rounded-lg cursor-pointer shadow-soft-md bg-x-25 bg-150 leading-pro text-xs ease-soft-in tracking-tight-soft bg-gradient-to-tl from-blue-600 to-cyan-400 hover:scale-102 hover:shadow-soft-xs active:opacity-85">
+                      Export CSV
+                </button>
+                {% endif %}
+
+                <button type="submit"
+                      class="inline-block w-30 h-10 px-6 py-3 font-bold text-center text-white uppercase align-middle transition-all bg-transparent border-0 rounded-lg cursor-pointer shadow-soft-md bg-x-25 bg-150 leading-pro text-xs ease-soft-in tracking-tight-soft bg-gradient-to-tl from-green-600 to-cyan-400 hover:scale-102 hover:shadow-soft-xs active:opacity-85">
+                      Confirm
+                </button>
+              </div>
+            </form>
+          </div>
+          <div class="p-2">
+            {% if request.user.is_superuser or 'admin' in user_roles %}
+            <button onclick="openAddModal()" class="inline-block w-40 h-10 px-6 py-3 font-bold text-center text-white uppercase align-middle transition-all bg-transparent border-0 rounded-lg cursor-pointer shadow-soft-md bg-x-25 bg-150 leading-pro text-xs ease-soft-in tracking-tight-soft bg-gradient-to-tl from-green-600 to-cyan-400 hover:scale-102 hover:shadow-soft-xs active:opacity-85">
+              Add CheckTime
+            </button>
+            {% endif %}
+          </div>
+        </div>
+        <div class="flex-auto p-6 px-0 pb-2">
+          <div class="relative h-200 overflow-x-auto overflow-y-auto">
+            <table class="items-center w-full mb-0 align-top border-gray-200 text-slate-500">
+              <thead class="bg-gray-100 align-bottom">
+                <tr>
+                  <th class="sticky top-0 left-0 z-50 bg-gray-200 px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b border-l border-r letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400">User</th>
+                  <th class="sticky top-0 z-30 bg-gray-100 px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b border-r letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400">Date</th>
+                  <th class="sticky top-0 z-30 bg-gray-100 px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b border-r letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400">Shift</th>
+                  <th class="sticky top-0 z-30 bg-gray-100 px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b border-r letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400">Start</th>
+                  <th class="sticky top-0 z-30 bg-gray-100 px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b border-r letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400">End</th>
+                  <th class="sticky top-0 z-30 bg-gray-100 px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b border-r letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400">Checkin</th>
+                  <th class="sticky top-0 z-30 bg-gray-100 px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b border-r letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400">Checkout</th>
+                  <th class="sticky top-0 z-30 bg-gray-100 px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b border-r letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400">Adding</th>
+                  <th class="sticky top-0 z-30 bg-gray-100 px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b border-r letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400">Total Hours</th>
+                  <th class="sticky top-0 z-30 bg-gray-100 px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b border-r letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400">Note</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for record in result %}
+                  <tr class="hover:bg-gray-50 odd:bg-white even:bg-gray-200">
+                    <td class="sticky left-0 z-20 w-10 bg-inherit relative p-2 align-middle border-b border-l border-r whitespace-nowrap">
+                      <div class="flex px-2 py-1">
+                        <div class="flex flex-col justify-center">
+                          <h6 class="mb-0 leading-normal text-base">{{ record.user }}</h6>
+                        </div>
+                      </div>
+                    </td>
+                    <td class="p-2 align-middle bg-transparent border-b border-r whitespace-nowrap">
+                      <div class="flex flex-col justify-center">
+                          <h6 class="mb-0 leading-normal text-sm">{{ record.date|date:"d/m/Y" }}</h6>
+                      </div>
+                    </td>
+                    <td class="p-2 align-middle bg-transparent border-b border-r whitespace-nowrap">
+                      <div class="flex flex-col justify-center">
+                          <h6 class="mb-0 leading-normal text-sm {% if record.shift == 'No shift' %}text-red-500{% endif %}">{{ record.shift }}</h6>
+                      </div>
+                    </td>
+                    <td class="p-2 align-middle bg-transparent border-b border-r whitespace-nowrap">
+                      <div class="flex flex-col justify-center">
+                          <h6 class="mb-0 leading-normal text-sm {% if record.start == 'None' %}text-red-500{% endif %}">{{ record.start }}</h6>
+                      </div>
+                    </td>
+                    <td class="p-2 align-middle bg-transparent border-b border-r whitespace-nowrap">
+                      <div class="flex flex-col justify-center">
+                          <h6 class="mb-0 leading-normal text-sm {% if record.end == 'None' %}text-red-500{% endif %}">{{ record.end }}</h6>
+                      </div>
+                    </td>
+                    <td class="p-2 align-middle bg-transparent border-b border-r whitespace-nowrap">
+                      <div class="flex flex-col justify-center">
+                          <h6 class="mb-0 leading-normal text-sm {% if 'Wrong location' in record.checkin %}text-yellow-500 {% elif 'Waiting to approve' in record.checkin %}text-red-500 {% elif 'No shift' in record.checkin %}text-red-500 {% endif %}">{{ record.checkin }}</h6>
+                      </div>
+                    </td>
+                    <td class="p-2 align-middle bg-transparent border-b border-r whitespace-nowrap">
+                      <div class="flex flex-col justify-center">
+                          <h6 class="mb-0 leading-normal text-sm {% if 'Wrong location' in record.checkout %}text-yellow-500 {% elif 'Waiting to approve' in record.checkout %}text-red-500 {% elif 'No shift' in record.checkout %}text-red-500 {% endif %}">{{ record.checkout }}</h6>
+                      </div>
+                    </td>
+                    <td class="p-2 align-middle bg-transparent border-b border-r whitespace-nowrap">
+                      <div class="flex flex-col justify-center">
+                          <h6 class="mb-0 leading-normal text-sm {% if record.adding != '0' %}text-green-500{% endif %}">{{ record.adding }}</h6>
+                      </div>
+                    </td>
+                    <td class="p-2 align-middle bg-transparent border-b border-r whitespace-nowrap">
+                      <div class="flex flex-col justify-center">
+                          <h6 class="mb-0 leading-normal text-sm {% if record.work_hours == 'None' or record.work_hours == 'Waiting to approve' or record.work_hours == 'No shift - Wrong location' or record.work_hours == 'Waiting to approve - Wrong location' %}text-red-500{% elif record.work_hours == 'Wrong location' %}text-yellow-500{% endif %}">{{ record.work_hours }}</h6>
+                      </div>
+                    </td>
+                    <td class="p-2 align-middle bg-transparent border-b border-r whitespace-normal">
+                      <div class="w-70 flex flex-col justify-center">
+                          <h6 class="mb-0 leading-normal text-sm">{{ record.note }}</h6>
+                      </div>
+                    </td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  {% include 'includes/footer.html' %}
+  <!-- Add CheckTime Modal -->
+  <div id="addModal" class="fixed inset-0 hidden items-center justify-cente bg-opacity-50 z-50">
+    <div class="bg-white rounded-lg p-6 shadow-xl w-full max-w-2xl">
+      <h3 class="text-lg font-semibold mb-4">Add CheckTime</h3>
+      <form method="POST" action="{% url 'checktime:add_checktime' %}">
+        {% csrf_token %}
+        <div class="mb-4">
+          <label class="block text-sm font-medium mb-1">Type:</label>
+          <input type="checkbox" name="checkin" id="checkin" onchange="toggleSection('checkin')"> Check-in
+          <input type="checkbox" name="checkout" id="checkout" onchange="toggleSection('checkout')" class="ml-4"> Check-out
+        </div>
+
+        <!-- Common: Select User -->
+        <div class="mb-4">
+          <label class="block text-sm font-medium mb-1">User:</label>
+          <select name="user_id" id="userSelect" onchange="loadEvents()" class="w-full border rounded p-2 choices-multi">
+            <option value="">-- Select employee --</option>
+            {% for user in users %}
+              <option value="{{ user.id }}">{{ user.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <!-- Checkin Fields -->
+        <div id="checkinSection" class="hidden border p-3 rounded mb-3 bg-slate-50">
+          <label>Checkin Event:</label>
+          <select name="checkin_event_id" id="checkinEvent" class="w-full border rounded p-2 mb-2" onchange="updateCheckinDate()"></select>
+
+          <label>Checkin Date:</label>
+          <input type="text" id="checkinDate" class="w-full border rounded p-2 mb-2 bg-gray-100" disabled>
+
+          <label>Checkin Time (HH:mm):</label>
+          <input type="time" name="checkin_time_only" class="w-full border rounded p-2 mb-2">
+        </div>
+
+        <!-- Checkout Fields -->
+        <div id="checkoutSection" class="hidden border p-3 rounded mb-3 bg-slate-50">
+          <label>Checkout Event:</label>
+          <select name="checkout_event_id" id="checkoutEvent" class="w-full border rounded p-2 mb-2" onchange="updateCheckoutDate()"></select>
+
+          <label>Checkout Date:</label>
+          <input type="text" id="checkoutDate" class="w-full border rounded p-2 mb-2 bg-gray-100" disabled>
+
+          <label>Checkout Time (HH:mm):</label>
+          <input type="time" name="checkout_time_only" class="w-full border rounded p-2 mb-2">
+        </div>
+
+        <div class="flex justify-end">
+          <button type="button" onclick="closeAddModal()" class="px-4 py-2 rounded bg-red-500 text-white mr-2">Cancel</button>
+          <button type="submit" class="px-4 py-2 rounded bg-green-500 text-white">Add</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+<script>
+  function toggleSection(type) {
+    document.getElementById(type + 'Section').classList.toggle('hidden');
+  }
+  
+  function openAddModal() {
+    document.getElementById("addModal").classList.remove("hidden");
+  }
+  
+  function closeAddModal() {
+    document.getElementById("addModal").classList.add("hidden");
+  }
+
+  function updateCheckinDate() {
+    const selected = document.getElementById("checkinEvent").selectedOptions[0];
+    if (selected) {
+      document.getElementById("checkinDate").value = selected.dataset.date;  // yyyy-mm-dd
+      const parts = selected.dataset.date.split("-");
+      document.getElementById("checkinDate").value = `${parts[2]}-${parts[1]}-${parts[0]}`;
+    }
+  }  
+  
+  function updateCheckoutDate() {
+    const selected = document.getElementById("checkoutEvent").selectedOptions[0];
+    if (selected) {
+      document.getElementById("checkoutDate").value = selected.dataset.date;  // yyyy-mm-dd
+      const parts = selected.dataset.date.split("-");
+      document.getElementById("checkoutDate").value = `${parts[2]}-${parts[1]}-${parts[0]}`;
+    }
+  }  
+
+  document.addEventListener("DOMContentLoaded", function () {
+      const groupSelect = document.getElementById("group");
+      if (groupSelect) {
+          groupSelect.addEventListener("change", function () {
+              this.form.submit();
+          });
+      }
+  });
+
+  function formatDateTime(datetimeStr) {
+    const [datePart, timePart] = datetimeStr.split(' ');
+    const [yyyy, mm, dd] = datePart.split('-');
+    return `${dd}-${mm}-${yyyy} ${timePart}`;
+  }  
+  
+  function loadEvents() {
+    const userId = document.getElementById("userSelect").value;
+
+    const checkinSelect = document.getElementById("checkinEvent");
+    const checkoutSelect = document.getElementById("checkoutEvent");
+    if (!userId) {
+      checkinSelect.innerHTML = `<option value="">-- Select Event --</option>`;
+      checkoutSelect.innerHTML = `<option value="">-- Select Event --</option>`;
+      return;
+    }
+
+    // Lấy month/year từ input type="month" (YYYY-MM)
+    const mval = (document.getElementById("month_from")?.value || "").trim(); // ví dụ "2025-08"
+    let year, month;
+    if (mval && mval.includes("-")) {
+      const [y, m] = mval.split("-");
+      year = parseInt(y, 10);
+      month = parseInt(m, 10);
+    } else {
+      const now = new Date();
+      month = now.getMonth() + 1;
+      year = now.getFullYear();
+    }
+
+    fetch(`{% url 'checktime:get_user_events' %}?user_id=${userId}&month=${month}&year=${year}`)
+      .then(res => res.json())
+      .then(data => {
+        const checkinSelect = document.getElementById("checkinEvent");
+        const checkoutSelect = document.getElementById("checkoutEvent");
+        checkinSelect.innerHTML = checkoutSelect.innerHTML = '';
+        checkinSelect.innerHTML += `<option value="">-- Select Event --</option>`;
+        checkoutSelect.innerHTML += `<option value="">-- Select Event --</option>`;
+        data.forEach(event => {
+          const option_checkin = `<option value="${event.id}" data-date="${event.start.split(' ')[0]}">${event.title} (${formatDateTime(event.start)})</option>`;
+          const option_checkout = `<option value="${event.id}" data-date="${event.end.split(' ')[0]}">${event.title} (${formatDateTime(event.end)})</option>`;
+          checkinSelect.innerHTML += option_checkin;
+          checkoutSelect.innerHTML += option_checkout;
+        });
+      });
+  }
+  
+  const userChoicesInstances = {};
+  document.querySelectorAll('.choices-multi').forEach(function (select) {
+      userChoicesInstances[select.id] = new Choices(select, {
+          removeItemButton: true,
+          placeholder: true,
+          placeholderValue: 'Select employees...',
+          searchPlaceholderValue: 'Type to search...',
+          shouldSort: false
+      });
+  });
+</script>
+{% endblock content %}

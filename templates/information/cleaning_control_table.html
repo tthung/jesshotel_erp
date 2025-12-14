@@ -1,0 +1,745 @@
+{% extends 'layouts/base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="w-full px-6 py-6 mx-auto">
+
+  <!-- Hotel Summary Table -->
+  <div class="w-full max-w-full px-3 mb-6 md:w-full">
+    <div class="border-black/12.5 shadow-soft-xl flex flex-col break-words rounded-2xl border-0 bg-white bg-clip-border">
+      <div class="border-black/12.5 mb-0 rounded-t-2xl border-b-0 border-solid bg-white p-6 pb-0">
+        <div class="mt-0 -mx-3">
+            <div class="flex-none max-w-full px-3 mt-0">
+                <h6 class="text-lg font-bold">Area Summary</h6>
+                <div class="flex justify-between flex-wrap mt-0 -mx-3">
+                    <div class="w-40 mb-4">
+                        <input type="date" id="cleaning-date" value="{{ selected_date }}" class="border border-gray-300 rounded p-1 text-sm" />
+                    </div>
+                    <div class="w-60 mb-4">
+                        <button id="subscribeButton"
+                            class="inline-block w-full px-6 py-3 font-bold text-center text-white uppercase align-middle transition-all border-0 rounded-lg cursor-pointer shadow-soft-md bg-x-25 bg-150 leading-pro text-xs ease-soft-in tracking-tight-soft bg-gradient-to-tl from-green-600 to-cyan-400 hover:scale-102 hover:shadow-soft-xs active:opacity-85">
+                            Enable Notifications
+                        </button> 
+                    </div>
+                </div>
+            </div>
+        </div>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm text-left text-gray-700">
+          <thead class="bg-gray-100">
+            <tr>
+              <th class="px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle border-b border-l border-r letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Area</th>
+              <th class="px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle border-b border-r letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 opacity-70 text-yellow-600">Check-in</th>
+              <th class="px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle border-b border-r letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 opacity-70 text-yellow-600">Check-out</th>
+              <th class="px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle border-b border-r letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 opacity-70 text-yellow-600">Stay</th>
+              <th class="px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle border-b border-r letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 opacity-70 text-yellow-600">Description</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for hotel_id, stats in hotel_status.items %}
+                <tr class="hover:bg-gray-50" data-hotel-id="{{ hotel_id }}">
+                    <td class="p-2 align-middle border-b border-r whitespace-nowrap">
+                        <div class="flex flex-col justify-center">
+                            <h6 class="mb-0 leading-normal text-sm">{{ stats.name }}</h6>
+                        </div>
+                    </td>
+                    <td class="p-2 align-middle border-b border-r whitespace-nowrap">
+                        <div class="flex flex-col justify-center">
+                            <input type="number" value="{{ stats.checkin }}" min="0"
+                                class="checkin-cell border border-gray-300 rounded p-1 text-sm w-full bg-gray-100 text-gray-600 cursor-not-allowed"
+                                readonly />
+                        </div>
+                    </td>
+                    <td class="p-2 align-middle border-b border-r whitespace-nowrap">
+                        <div class="flex flex-col justify-center">
+                            <input type="number" value="{{ stats.checkout }}" min="0"
+                                class="checkout-cell border border-gray-300 rounded p-1 text-sm w-full bg-gray-100 text-gray-600 cursor-not-allowed"
+                                readonly />
+                        </div>
+                    </td>
+                    <td class="p-2 align-middle border-b border-r whitespace-nowrap">
+                        <div class="flex flex-col justify-center">
+                            <input type="number" value="{{ stats.stay }}" min="0"
+                                class="stay-cell border border-gray-300 rounded p-1 text-sm w-full bg-gray-100 text-gray-600 cursor-not-allowed"
+                                readonly />
+                        </div>
+                    </td>
+                    <td class="p-2 align-middle border-b border-r whitespace-nowrap">
+                        <div class="flex flex-col justify-center">
+                            {% if request.user.is_superuser or role == "reception" or request.user.is_manager %}
+                            <input type="text" value="{{ stats.description }}"
+                                class="border border-gray-300 rounded p-1 text-sm w-full"
+                                onchange="updateHotelStatus({{ hotel_id }}, 'description', this.value)" />
+                            {% else %}
+                            <input type="text" value="{{ stats.description }}"
+                                class="border border-gray-300 rounded p-1 text-sm w-full bg-gray-100 text-gray-600 cursor-not-allowed"
+                                readonly />
+                            {% endif %}
+                        </div>
+                    </td>
+                </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Cleaning Control Table -->
+  <div class="w-full max-w-full px-3 mt-0 mb-6 md:mb-0 md:w-full">
+    <div class="border-black/12.5 shadow-soft-xl relative flex flex-col break-words rounded-2xl border-0 bg-white bg-clip-border">
+      <div class="flex-none p-4 border-b">
+        <h6 class="text-lg font-bold">Cleaning Control</h6>
+        {% if role == 'housekeeping' and request.user.is_manager or request.user.is_superuser %}
+        <div class="flex items-center">
+          <div class="w-30 mb-4 p-1">
+            <button type="button"  onclick="showAllUserStatsModal()"
+                class="inline-block w-full px-6 py-3 font-bold text-center text-white uppercase align-middle transition-all border-0 rounded-lg cursor-pointer shadow-soft-md bg-x-25 bg-150 leading-pro text-xs ease-soft-in tracking-tight-soft bg-gradient-to-tl from-blue-600 to-cyan-400 hover:scale-102 hover:shadow-soft-xs active:opacity-85">
+                Summary
+            </button> 
+          </div>
+          <div class="w-60 mb-4 p-1">
+            {% if can_edit and request.user.is_superuser or can_edit and role == "reception" or can_edit and request.user.is_manager %}
+              <button type="button" class="inline-block w-full px-6 py-3 font-bold text-center text-white uppercase align-middle transition-all border-0 rounded-lg cursor-pointer shadow-soft-md bg-x-25 bg-150 leading-pro text-xs ease-soft-in tracking-tight-soft bg-gradient-to-tl from-green-600 to-cyan-400 hover:scale-102 hover:shadow-soft-xs active:opacity-85" title="Notify Housekeeping Manager" onclick="sendAlert('{{ item.room_id }}')">
+                <div class='flex items-center justify-center'>
+                  <div class='px-1'>
+                    <i class="fa-duotone fa-solid fa-bell-ring"></i>
+                  </div>
+                  <span>Inform HK Manager</span>
+                </div>
+              </button>
+              {% else %}
+              <span class="text-gray-400 text-xs italic">Locked</span>
+              {% endif %}
+        </div>
+        {% endif %}
+      </div>
+      <div class="relative h-200 overflow-x-auto overflow-y-auto">
+        <table class="w-full text-sm text-left text-gray-700">
+          <thead class="bg-gray-100">
+            <tr>
+              <th class="sticky top-0 left-0 z-50 bg-gray-200 px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle border-b border-l border-r letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400">Room</th>
+              <th class="sticky top-0 z-30 bg-gray-100 px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle border-b border-r letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-yellow-600">Checkout</th>
+              <th class="sticky top-0 z-30 bg-gray-100 px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle border-b border-r letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-yellow-600">checkin</th>
+              <th class="sticky top-0 z-30 bg-gray-100 px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle border-b border-r letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-yellow-600">Stay</th>
+              <th class="sticky top-0 z-30 bg-gray-100 px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle border-b border-r letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-yellow-600">Number of Guest Check-in</th>
+              <th class="sticky top-0 z-30 bg-gray-100 px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle border-b border-r letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-yellow-600">HouseKeeper</th>
+              <th class="sticky top-0 z-30 bg-gray-100 px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle border-b border-r letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-yellow-600">Already Checkout</th>
+              <th class="sticky top-0 z-30 bg-gray-100 px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle border-b border-r letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-yellow-600">Cleaning Status</th>
+              <th class="sticky top-0 z-30 bg-gray-100 px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle border-b border-r letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-yellow-600">Reception Note</th>
+              <th class="sticky top-0 z-30 bg-gray-100 px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle border-b border-r letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-yellow-600">HouseKeeper Note</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for item in data %}
+            <tr class="hover:bg-gray-50 odd:bg-white even:bg-gray-200 {% if item.checkin and item.checkout %}bg-yellow-300{% elif item.checkin %}bg-green-300{% elif item.checkout %}bg-red-300{% elif item.stay %}bg-orange-300{% endif %}" data-room-id="{{ item.room_id }}">
+                <td class="sticky left-0 z-20 w-10 bg-inherit relative p-2 align-middle border-b border-r whitespace-normal">
+                    <div class="flex flex-col justify-center">
+                      <h6 class="mb-0 leading-normal text-xxl">{{ item.room }}</h6>
+                    </div>
+                </td>
+                <td class="p-2 align-middle border-b border-r whitespace-nowrap">
+                  <div class="flex flex-col items-center justify-center">
+                    {% if can_edit and request.user.is_superuser or can_edit and role == "reception" %}
+                      <input type="checkbox" class="w-5 h-5 border border-gray-300 rounded p-1 text-sm"
+                          {% if item.checkout %}checked{% endif %}
+                          onchange="updateCleaning('{{ item.room_id }}', 'checkout', this.checked)" />
+                    {% else %}
+                      <input type="checkbox" class="w-5 h-5 border border-gray-300 rounded p-1 text-sm"
+                          {% if item.checkout %}checked{% endif %}
+                          disabled />
+                    {% endif %}
+                  </div>
+                </td>
+                <td class="p-2 align-middle border-b border-r whitespace-nowrap">
+                    <div class="flex flex-col items-center justify-center">
+                      {% if can_edit and request.user.is_superuser or can_edit and role == "reception" %}
+                        <input type="checkbox" class="w-5 h-5 border border-gray-300 rounded p-1 text-sm"
+                            {% if item.checkin %}checked{% endif %}
+                            onchange="updateCleaning('{{ item.room_id }}', 'checkin', this.checked)" />
+                      {% else %}
+                        <input type="checkbox" class="w-5 h-5 border border-gray-300 rounded p-1 text-sm"
+                            {% if item.checkin %}checked{% endif %}
+                          disabled />
+                      {% endif %}
+                    </div>
+                </td>
+                <td class="p-2 align-middle border-b border-r whitespace-nowrap">
+                    <div class="flex flex-col items-center justify-center">
+                      {% if can_edit and request.user.is_superuser or can_edit and role == "reception" %}
+                        <input type="checkbox" class="w-5 h-5 border border-gray-300 rounded p-1 text-sm"
+                            {% if item.stay %}checked{% endif %}
+                            onchange="updateCleaning('{{ item.room_id }}', 'stay', this.checked)" />             
+                      {% else %}
+                        <input type="checkbox" class="w-5 h-5 border border-gray-300 rounded p-1 text-sm"
+                          {% if item.stay %}checked{% endif %}
+                          disabled />
+                      {% endif %}
+                    </div>
+                  </td>
+                  <td class="p-2 align-middle border-b border-r whitespace-nowrap">
+                    <div class="flex flex-col justify-center">
+                      {% if can_edit and request.user.is_superuser or can_edit and role == "reception" %}
+                        <input type="text" class="border border-gray-300 rounded p-1 text-sm w-full"
+                            value="{{ item.guest_checkin }}"
+                            onchange="updateCleaning('{{ item.room_id }}', 'guest_checkin', this.value)" />
+                      {% else %}
+                        <input type="text" class="border border-gray-300 rounded p-1 text-sm w-full bg-gray-100 text-gray-600 cursor-not-allowed"
+                          value="{{ item.guest_checkin }}"
+                          disabled />
+                      {% endif %}
+                    </div>
+                  </td>
+                  <td class="p-2 align-middle border-b border-r whitespace-nowrap">
+                    <div class="flex flex-col justify-center">
+                      {% if can_edit and request.user.is_manager and role == "housekeeping" or can_edit and request.user.is_superuser %}
+                          <select class="border border-gray-300 rounded p-1 text-sm w-full choices-multi"
+                              onchange="updateCleaning('{{ item.room_id }}', 'user', this.value)">
+                              {% for u in users %}
+                                  <option value="{{ u.id }}" {% if u.id == item.user_id %}selected{% endif %}>{{ u.name }}</option>
+                              {% endfor %}
+                          </select>
+                      {% else %}
+                          <input type="text" readonly class="border border-gray-300 rounded p-1 text-sm w-full bg-gray-100 text-gray-600"
+                          value="{% for u in users_views_all %}{% if u.id == item.user_id %}{{ u.name }}{% endif %}{% endfor %}" />
+                      {% endif %}
+                    </div>
+                  </td>
+                  <td class="p-2 align-middle border-b border-r whitespace-nowrap">
+                    <div class="flex flex-col items-center justify-center">
+                      {% if can_edit and request.user.is_superuser or can_edit and role == "reception" %}
+                        <input type="checkbox" class="w-5 h-5 border border-gray-300 rounded p-1 text-sm"
+                            {% if item.already_checkout %}checked{% endif %}
+                            onchange="updateCleaning('{{ item.room_id }}', 'already_checkout', this.checked)" />
+                      {% else %}
+                        <input type="checkbox" class="w-5 h-5 border border-gray-300 rounded p-1 text-sm"
+                            {% if item.already_checkout %}checked{% endif %}
+                          disabled />
+                      {% endif %}
+                    </div>
+                  </td>
+                  <td class="p-2 align-middle border-b border-r whitespace-nowrap">
+                    <div class="flex flex-col justify-center">
+                      <h6 class="mb-0 leading-normal text-xxl {% if item.clean_status == 'Done (100%)' %}text-green-500{% elif item.clean_status == '0%' %}text-red-500{% endif %}">{{ item.clean_status }}</h6>
+                    </div>
+                  </td>
+                  <td class="p-2 align-middle border-b border-r whitespace-normal break-words">
+                    <div class="flex flex-col justify-center">
+                      {% if can_edit and request.user.is_superuser or can_edit and role == "reception" %}
+                        <textarea class="note autogrow border border-gray-300 rounded p-1 text-sm w-full bg-white leading-tight overflow-hidden"
+                          rows="1"
+                          oninput="autoGrow(this)"
+                          onchange="updateCleaning('{{ item.room_id }}', 'note_1', this.value)">{{ item.note_1|default_if_none:'' }}
+                        </textarea>
+                      {% else %}
+                      <textarea class="note autogrow border border-gray-300 rounded p-1 text-sm w-full bg-white text-gray-600 cursor-not-allowed resize-none leading-tight overflow-hidden"
+                        rows="1" readonly>{{ item.note_1|default_if_none:'' }}</textarea>
+                      {% endif %}
+                    </div>
+                  </td> 
+                  <td class="p-2 align-middle border-b border-r whitespace-normal break-words">
+                    <div class="flex flex-col justify-center">
+                      {% if can_edit and request.user.is_superuser or can_edit and role == "housekeeping" %}
+                        <textarea class="note autogrow border border-gray-300 rounded p-1 text-sm w-full bg-white leading-tight overflow-hidden"
+                          rows="1"
+                          oninput="autoGrow(this)"
+                          onchange="updateCleaning('{{ item.room_id }}', 'note_2', this.value)">{{ item.note_2|default_if_none:'' }}</textarea>
+                      {% else %}
+                      <textarea class="note autogrow border border-gray-300 rounded p-1 text-sm w-full bg-white text-gray-600 cursor-not-allowed resize-none leading-tight overflow-hidden"
+                        rows="1" readonly>{{ item.note_2|default_if_none:'' }}</textarea>
+                      {% endif %}
+                    </div>
+                  </td>            
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  {% include 'includes/footer.html' %}
+  <div id="addModal" class="fixed inset-0 bg-opacity-20 hidden items-center justify-center z-50">
+    <div class="bg-white p-6 rounded shadow-lg min-w-[340px] max-w-[98vw]">
+      <div class="flex justify-between items-center mb-2">
+        <h4 class="font-bold text-lg">Summary statistics Housekeeping today</h4>
+        <button onclick="closeAllUserStatsModal()" class="text-gray-400 hover:text-black">✕</button>
+      </div>
+      <div id="allUserStatsContent" class="text-sm max-h-[70vh] overflow-y-auto"></div>
+    </div>
+  </div>
+
+</div>
+<script>
+
+function autoGrow(el) {
+  el.style.height = 'auto';
+  el.style.overflow = 'hidden';
+  el.style.height = el.scrollHeight + 'px';
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  document.querySelectorAll('textarea.autogrow').forEach(autoGrow);
+});
+function formatMinutesToHHMM(minutes) {
+  const hrs = Math.floor(minutes / 60);
+  const mins = minutes % 60;
+  return `${hrs.toString().padStart(2, '0')}:${mins.toString().padStart(2, '0')}`;
+}
+
+function showAllUserStatsModal() {
+  const selectedDate = document.getElementById("cleaning-date").value;
+  fetch(`{% url 'information:fetch_user_stats' %}?date=${selectedDate}`)
+      .then(res => res.json())
+      .then(data => {
+          if (data.success) {
+              renderUserStatsModal(data.user_stats);
+          } else {
+              document.getElementById('allUserStatsContent').innerHTML = "Error loading data!";
+          }
+          document.getElementById('addModal').classList.remove('hidden');
+      })
+      .catch(() => {
+          document.getElementById('allUserStatsContent').innerHTML = "Error connecting to server!";
+          document.getElementById('addModal').classList.remove('hidden');
+      });
+}
+
+function renderUserStatsModal(userStats) {
+  let html = `<table class="min-w-full text-xs text-left border">
+      <thead>
+          <tr>
+              <th class="px-2 py-1 border">Employee</th>
+              <th class="px-2 py-1 border">Total rooms</th>
+              <th class="px-2 py-1 border">Checkout rooms</th>
+              <th class="px-2 py-1 border">Stay rooms</th>
+              <th class="px-2 py-1 border">Total time (Hours)</th>
+          </tr>
+      </thead>
+      <tbody>`;
+  let hasData = false;
+  for (const [uid, stat] of Object.entries(userStats)) {
+      if (stat.total_rooms === 0) continue;
+      hasData = true;
+      const totalTime = (stat.minutes_checkout || 0) + (stat.minutes_stay || 0);
+      html += `
+          <tr>
+              <td class="px-2 py-1 border">${stat.name || uid}</td>
+              <td class="px-2 py-1 border text-center">${stat.total_rooms}</td>
+              <td class="px-2 py-1 border text-center">${stat.total_checkout}</td>
+              <td class="px-2 py-1 border text-center">${stat.total_stay}</td>
+              <td class="px-2 py-1 border text-center font-bold">${formatMinutesToHHMM(totalTime)}</td>
+          </tr>
+      `;
+  }
+  html += `</tbody></table>`;
+  if (!hasData) html = "No data available for today!";
+  document.getElementById('allUserStatsContent').innerHTML = html;
+}
+
+function closeAllUserStatsModal() {
+document.getElementById('addModal').classList.add('hidden');
+}
+
+const userChoicesInstances = {};
+document.querySelectorAll('.choices-multi').forEach(function (select) {
+    userChoicesInstances[select.id] = new Choices(select, {
+        removeItemButton: true,
+        placeholder: true,
+        placeholderValue: 'Select employees...',
+        searchPlaceholderValue: 'Type to search...',
+        shouldSort: false
+    });
+});
+
+function showUpdatedMessage() {
+    Swal.fire({
+        toast: true,
+        position: 'top-end',
+        icon: 'success',
+        title: 'Updated!',
+        showConfirmButton: false,
+        timer: 1000,
+        timerProgressBar: true
+    });
+}
+
+function showErrorMessage(message = "Upadte Error!") {
+    Swal.fire({
+      toast: true,
+      position: 'top-end',
+      icon: 'error',
+      title: message,
+      showConfirmButton: false,
+      timer: 1500,
+      timerProgressBar: true
+    });
+}
+
+document.getElementById("cleaning-date").addEventListener("change", function () {
+  const newDate = this.value;
+  window.location.href = "?date=" + newDate;
+});
+
+function refreshHotelStatusTable() {
+    fetch("{% url 'information:hotel_status_list' %}?date=" + document.getElementById("cleaning-date").value)
+    .then(res => res.json())
+    .then(data => {
+        if (data.success) {
+            data.data.forEach(item => {
+                const row = document.querySelector(`tr[data-hotel-id='${item.hotel_id}']`);
+                if (row) {
+                    row.querySelector('.checkin-cell').value = item.checkin;
+                    row.querySelector('.checkout-cell').value = item.checkout;
+                    row.querySelector('.stay-cell').value = item.stay;
+                }
+            });
+        }
+    });
+}
+
+function updateCleaning(roomId, field, value) {
+    fetch("{% url 'information:cleaning_control_update' %}", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "X-CSRFToken": "{{ csrf_token }}"
+      },
+      body: JSON.stringify({
+        room_id: roomId,
+        field: field,
+        value: value,
+        date: document.getElementById("cleaning-date").value
+      })
+    })
+    .then(res => res.json())
+    .then(data => {
+      if (data.success) {
+        if (["checkin", "checkout", "stay"].includes(field)) {
+            const row = document.querySelectorAll(`tr[data-room-id='${roomId}'] td`);
+            const checkin = document.querySelector(`tr[data-room-id='${roomId}'] input[type='checkbox'][onchange*="'checkin'"]`)?.checked;
+            const checkout = document.querySelector(`tr[data-room-id='${roomId}'] input[type='checkbox'][onchange*="'checkout'"]`)?.checked;
+            const stay = document.querySelector(`tr[data-room-id='${roomId}'] input[type='checkbox'][onchange*="'stay'"]`)?.checked;
+            row.forEach(td => {
+              td.classList.remove("bg-orange-300", "bg-green-300", "bg-red-300", "bg-yellow-300");
+              if (checkin && checkout) {
+                td.classList.add("bg-yellow-300");
+              } else if (checkin) {
+                td.classList.add("bg-green-300");
+              } else if (checkout) {
+                td.classList.add("bg-red-300");
+              } else if (stay) {
+                td.classList.add("bg-orange-300");
+              }
+            });
+        }
+
+        if (['checkin', 'checkout', 'stay'].includes(field)) {
+            refreshHotelStatusTable();
+        }
+
+        showUpdatedMessage();
+      } else {
+        showErrorMessage(data.message || "Can't update!");
+      }
+    })
+    .catch(error => {
+      console.error("Fetch error:", error);
+      showErrorMessage("Error connection to server!");
+    });
+}  
+
+function updateHotelStatus(hotelId, field, value) {
+    fetch("{% url 'information:hotel_status_update' %}", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "X-CSRFToken": "{{ csrf_token }}"
+      },
+      body: JSON.stringify({
+        hotel_id: hotelId,
+        field: field,
+        value: value,
+        date: document.getElementById("cleaning-date").value
+      })
+    })
+    .then(res => res.json())
+    .then(data => {
+      if (data.success) {
+        showUpdatedMessage();
+      } else {
+        showErrorMessage(data.message || "Can't update!");
+      }
+    })
+    .catch(error => {
+      console.error("Fetch error:", error);
+      showErrorMessage("Error connection to server!");
+    });
+}  
+
+const vapidPublicKey = "{{ vapid_key }}";
+
+function urlBase64ToUint8Array(base64String) {
+  const padding = '='.repeat((4 - base64String.length % 4) % 4);
+  const base64 = (base64String + padding).replace(/\-/g, '+').replace(/_/g, '/');
+  const rawData = window.atob(base64);
+  return new Uint8Array([...rawData].map(c => c.charCodeAt(0)));
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+    document.getElementById('subscribeButton').addEventListener('click', function() {
+      if ('serviceWorker' in navigator && 'PushManager' in window) {
+        navigator.serviceWorker.register('/erp/static/assets/js/sw.js').then(function(registration) {
+          return registration.pushManager.subscribe({
+            userVisibleOnly: true,
+            applicationServerKey: urlBase64ToUint8Array(vapidPublicKey)
+          });
+        }).then(function(subscription) {
+          fetch('/erp/webpush/save_information/', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'X-CSRFToken': '{{ csrf_token }}'
+            },
+            body: JSON.stringify(subscription)
+          }).then(response => response.json()).then(data => console.log(data));
+        }).catch(error => console.error('Error:', error));
+      }
+    });
+});
+
+function sendAlert(roomId) {
+  const dateVal = document.getElementById("cleaning-date").value;
+  // Hỏi thêm nội dung (optional)
+  Swal.fire({
+    title: 'Send alert to HK Manager?',
+    input: 'text',
+    inputLabel: 'Note (optional)',
+    inputPlaceholder: 'E.g. Guest extended stay / Need priority...',
+    showCancelButton: true,
+    confirmButtonText: 'Yes, send it!',
+    cancelButtonText: 'Cancel',
+    customClass: {
+      confirmButton: 'bg-teal-500 text-white px-4 py-2 mr-2 rounded shadow hover:bg-teal-600',
+      cancelButton: 'bg-slate-500 text-white px-4 py-2 rounded shadow hover:bg-slate-700'
+    },
+    buttonsStyling: false
+  }).then((result) => {
+    if (!result.isConfirmed) return;
+
+    fetch("{% url 'information:cleaning_send_alert' %}", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "X-CSRFToken": "{{ csrf_token }}"
+      },
+      body: JSON.stringify({
+        room_id: roomId,
+        date: dateVal,
+        note: result.value || ""
+      })
+    })
+    .then(res => res.json())
+    .then(data => {
+      if (data.success) {
+        Swal.fire({
+          toast: true,
+          position: 'top-end',
+          icon: 'success',
+          title: `Alert sent to ${data.sent} manager(s)`,
+          showConfirmButton: false,
+          timer: 1200
+        });
+      } else {
+        Swal.fire({
+          toast: true,
+          position: 'top-end',
+          icon: 'error',
+          title: 'Error!',
+          showConfirmButton: false,
+          timer: 1200
+        });
+      }
+    })
+    .catch(() => {
+      Swal.fire({
+        toast: true,
+        position: 'top-end',
+        icon: 'error',
+        title: 'Error!',
+        showConfirmButton: false,
+        timer: 1200
+      });
+    });
+  });
+}
+
+(function () {
+  const DATE_INPUT = document.getElementById("cleaning-date");
+  const DATE_KEY = () => `cc_selected_date`;
+  const ROWS_KEY = (d) => `cc_rows_${d}`;
+  const HASH_KEY = (d) => `cc_hash_${d}`;
+  const STATS_KEY = (d) => `cc_user_stats_${d}`;
+  const LAST_FETCH_AT = (d) => `cc_last_fetch_${d}`;
+
+  const params = new URLSearchParams(location.search);
+  const urlDate = (params.get("date") || "").slice(0,10);
+
+  // hôm nay theo giờ local (Europe/Warsaw)
+  const today = new Date();
+  const yyyy = today.getFullYear();
+  const mm = String(today.getMonth()+1).padStart(2,'0');
+  const dd = String(today.getDate()).padStart(2,'0');
+  const todayStr = `${yyyy}-${mm}-${dd}`;
+
+  if (urlDate) {
+    // Có ?date trên URL -> dùng URL và cập nhật localStorage
+    DATE_INPUT.value = urlDate;
+    localStorage.setItem(DATE_KEY(), urlDate);
+  } else {
+    // Không có ?date -> dùng hôm nay, ghi đè mọi giá trị cũ trong localStorage
+    DATE_INPUT.value = todayStr;
+    localStorage.setItem(DATE_KEY(), todayStr);
+    // (tuỳ chọn) đồng bộ trạng thái trang với URL:
+    // history.replaceState(null, "", "?date=" + todayStr);
+  }
+
+  DATE_INPUT.addEventListener("change", function () {
+    const v = this.value.slice(0,10);
+    localStorage.setItem(DATE_KEY(), v);
+  });
+
+  function simpleHash(str) {
+    let h = 0, i, chr;
+    if (str.length === 0) return '0';
+    for (i = 0; i < str.length; i++) {
+      chr = str.charCodeAt(i);
+      h = ((h << 5) - h) + chr;
+      h |= 0;
+    }
+    return h.toString();
+  }
+
+  function patchRow(row) {
+    const tr = document.querySelector(`tr[data-room-id='${row.room_id}']`);
+    if (!tr) return;
+    const checkin = !!row.checkin, checkout = !!row.checkout, stay = !!row.stay;
+    tr.querySelectorAll('td').forEach(td => {
+      td.classList.remove("bg-orange-300","bg-green-300","bg-red-300","bg-yellow-300");
+      if (checkin && checkout) td.classList.add("bg-yellow-300");
+      else if (checkin) td.classList.add("bg-green-300");
+      else if (checkout) td.classList.add("bg-red-300");
+      else if (stay) td.classList.add("bg-orange-300");
+    });
+
+    const hkInput = tr.querySelector("td:nth-child(6) input[type='text']");
+    if (hkInput) hkInput.value = row.user_name || "";
+
+    const already = tr.querySelector("input[type='checkbox'][onchange*=\"'already_checkout'\"]");
+    if (already) already.checked = !!row.already_checkout;
+
+    const statusTd = tr.querySelector("td:nth-child(8) h6");
+    if (statusTd) {
+      const txt = row.percent_complete === 100 ? "Done (100%)" : `${row.percent_complete || 0}%`;
+      statusTd.textContent = txt;
+      statusTd.classList.remove("text-green-500", "text-red-500");
+      if (row.percent_complete === 100) statusTd.classList.add("text-green-500");
+      else if ((row.percent_complete || 0) === 0) statusTd.classList.add("text-red-500");
+    }
+
+    const rNote1 = tr.querySelector("input[type='text'][onchange*=\"'note_1'\"]");
+    if (rNote1) rNote1.value = row.note_1 || "";
+    const rNote2 = tr.querySelector("input[type='text'][onchange*=\"'note_2'\"]");
+    if (rNote2) rNote2.value = row.note_2 || "";
+    const guest = tr.querySelector("input[type='text'][onchange*=\"'guest_checkin'\"]");
+    if (guest) guest.value = row.guest_checkin || "";
+    const ck_checkout = tr.querySelector("input[type='checkbox'][onchange*=\"'checkout'\"]");
+    if (ck_checkout) ck_checkout.checked = !!row.checkout;
+    const ck_checkin = tr.querySelector("input[type='checkbox'][onchange*=\"'checkin'\"]");
+    if (ck_checkin) ck_checkin.checked = !!row.checkin;
+    const ck_stay = tr.querySelector("input[type='checkbox'][onchange*=\"'stay'\"]");
+    if (ck_stay) ck_stay.checked = !!row.stay;
+  }
+
+  function renderFromCache(dateStr) {
+    const cached = localStorage.getItem(ROWS_KEY(dateStr));
+    if (!cached) return false;
+    try {
+      const rows = JSON.parse(cached);
+      rows.forEach(patchRow);
+      return true;
+    } catch { return false; }
+  }
+
+  let lastHash = null;
+  function refreshCleaningControl() {
+    const dateStr = DATE_INPUT.value.slice(0,10);
+    const url = `{% url 'information:cleaning_control_list' %}?date=${encodeURIComponent(dateStr)}&t=${Date.now()}`;
+
+    fetch(url, { method: 'GET' })
+      .then(r => r.json())
+      .then(data => {
+        if (!data.success) throw new Error(data.error || 'Fetch error');
+        const payload = JSON.stringify(data.rows);
+        const h = simpleHash(payload);
+        const savedHash = localStorage.getItem(HASH_KEY(dateStr));
+
+        if (h !== savedHash) {
+          localStorage.setItem(ROWS_KEY(dateStr), payload);
+          localStorage.setItem(HASH_KEY(dateStr), h);
+          localStorage.setItem(LAST_FETCH_AT(dateStr), String(Date.now()));
+          lastHash = h;
+          data.rows.forEach(patchRow);
+        } else {
+        }
+      })
+      .catch(() => {
+        renderFromCache(dateStr);
+      });
+  }
+
+  function refreshUserStatsCache() {
+    const dateStr = DATE_INPUT.value.slice(0,10);
+    const url = `{% url 'information:fetch_user_stats' %}?date=${encodeURIComponent(dateStr)}&t=${Date.now()}`;
+    fetch(url)
+      .then(r => r.json())
+      .then(data => {
+        if (data.success) {
+          const payload = JSON.stringify(data.user_stats || {});
+          localStorage.setItem(STATS_KEY(dateStr), payload);
+        }
+      })
+      .catch(() => {
+      });
+  }
+
+  window.showAllUserStatsModal = function() {
+    const dateStr = DATE_INPUT.value.slice(0,10);
+    const cached = localStorage.getItem(STATS_KEY(dateStr));
+    if (cached) {
+      try {
+        renderUserStatsModal(JSON.parse(cached));
+        document.getElementById('addModal').classList.remove('hidden');
+      } catch {}
+    }
+    fetch(`{% url 'information:fetch_user_stats' %}?date=${dateStr}`)
+      .then(res => res.json())
+      .then(data => {
+        if (data.success) {
+          localStorage.setItem(STATS_KEY(dateStr), JSON.stringify(data.user_stats));
+          if (!document.getElementById('addModal').classList.contains('hidden')) {
+            renderUserStatsModal(data.user_stats);
+          }
+        }
+      }).catch(() => {});
+  };
+
+  renderFromCache(DATE_INPUT.value.slice(0,10));
+  refreshCleaningControl();
+  refreshUserStatsCache();
+  setInterval(refreshCleaningControl, 5000);
+  setInterval(refreshUserStatsCache, 15000);
+})();
+</script>
+{% endblock content %}

@@ -1,0 +1,213 @@
+{% extends 'layouts/base.html' %}
+{% load static %}
+{% load custom_filters %}
+
+{% block content %}
+<style>
+    .select2-container--default .select2-selection--single {
+        height: 3rem !important;
+        padding: 8px 12px;
+        font-size: 1rem;
+        line-height: 2rem;
+    }
+    
+    .select2-container--default .select2-selection--single .select2-selection__arrow {
+        height: 3rem !important;
+        top: 4px !important;
+    }
+</style>
+<!-- cards -->
+<div class="w-full px-6 py-6 mx-auto">
+    <!-- cards row 4 -->
+    <div class="flex flex-wrap my-6 -mx-3">
+        <!-- card 1 -->
+        <div class="w-full max-w-full px-3 mt-0 mb-6 md:mb-0 md:flex-none lg:flex-none">
+            <div class="border-black/12.5 shadow-soft-xl relative flex min-w-0 flex-col break-words rounded-2xl border-0 border-solid bg-white bg-clip-border">
+                <div class="border-black/12.5 mb-0 rounded-t-2xl border-b-0 border-solid bg-white p-6 pb-0">
+                    <div class="flex flex-wrap mt-0 -mx-3">
+                        <div class="flex-none max-w-full px-3 mt-0 lg:flex-none">
+                            <h2 class="text-2xl font-semibold">Product Statistics</h2>
+                            <div class="pb-2">
+                                <form method="GET" action="" class="px-4">
+                                    <select id="product_search" name="search" class="p-2 text-sm w-90"></select>
+                                    <button type="submit" class="inline-block w-30 px-6 py-3 font-bold text-center text-white uppercase align-middle transition-all bg-transparent border-0 rounded-lg cursor-pointer shadow-soft-md bg-x-25 bg-150 leading-pro text-xs ease-soft-in tracking-tight-soft bg-gradient-to-tl from-green-600 to-cyan-400 hover:scale-102 hover:shadow-soft-xs active:opacity-85">Search</button>
+                                </form>
+                            </div>
+                            {% if selected_product_id or selected_product_name %}
+                                <div class="mt-4">
+                                    <p class="text-md">
+                                        {% if selected_product_id %}<strong>Product ID:</strong> {{ selected_product_id }}{% endif %}
+                                        {% if selected_product_name %}<strong> | Product Name:</strong> {{ selected_product_name }}{% endif %}
+                                    </p>
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                {% if positions %}
+                <div class="flex-auto p-6 px-0 pb-2">
+                    <div class="overflow-x-auto bg-white shadow-md rounded-lg">
+                        <table class="items-center w-full mb-0 align-top border-gray-200 text-slate-500 border-collapse">
+                            <thead class="align-bottom">
+                                <tr>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Product ID</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Product Name</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Client Name</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Invoice Number</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Issue Date</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">VAT (%)</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Quantities</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Price Net</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Price Gross</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Total Net</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Total Gross</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for pos in positions %}
+                                <tr class="cursor-pointer hover:bg-gray-100 border-collapse">
+                                    <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                        <div class="flex flex-col justify-center">
+                                            <h6 class="mb-0 leading-normal text-sm">
+                                                <a href="https://jessinc.fakturownia.pl/products/{{ pos.product_id }}"
+                                                    target="_blank"
+                                                    class="text-blue-600 hover:text-blue-800 underline">
+                                                    {{ pos.product_id }}
+                                                </a>
+                                            </h6>
+                                        </div>
+                                    </td>
+                                    <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                        <div class="flex flex-col justify-center">
+                                            <h6 class="mb-0 leading-normal text-sm">{{ pos.name }}</h6>
+                                        </div>
+                                    </td>
+                                    <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                        <div class="flex flex-col justify-center">
+                                            <h6 class="mb-0 leading-normal text-sm">
+                                                {% with invoice_id=pos.invoice_id|stringformat:"s" %}
+                                                    {{ invoice_map|dict_get:invoice_id|attr:"buyer_name"|default:"-" }}
+                                                {% endwith %}
+                                            </h6>
+                                        </div>
+                                    </td>
+                                    <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                        <div class="flex flex-col justify-center">
+                                            <h6 class="mb-0 leading-normal text-sm">
+                                                <a href="https://jessinc.fakturownia.pl/invoices/{{ pos.invoice_id }}"
+                                                    target="_blank"
+                                                    class="text-blue-600 hover:text-blue-800 underline">
+                                                    {% with invoice_id=pos.invoice_id|stringformat:"s" %}
+                                                        {{ invoice_map|dict_get:invoice_id|attr:"number"|default:"-" }}
+                                                    {% endwith %}
+                                                </a>
+                                            </h6>
+                                        </div>
+                                    </td>
+                                    <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                        <div class="flex flex-col justify-center">
+                                            <h6 class="mb-0 leading-normal text-sm">{{ pos.created_at|date:"d/m/Y" }}</h6>
+                                        </div>
+                                    </td>
+                                    <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                        <div class="flex flex-col justify-center">
+                                            <h6 class="mb-0 leading-normal text-sm">{{ pos.tax }}</h6>
+                                        </div>
+                                    </td>
+                                    <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                        <div class="flex flex-col justify-center">
+                                            <h6 class="mb-0 leading-normal text-sm">{{ pos.quantity }}</h6>
+                                        </div>
+                                    </td>
+                                    <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                        <div class="flex flex-col justify-center">
+                                            <h6 class="mb-0 leading-normal text-sm">{{ pos.price_net }}</h6>
+                                        </div>
+                                    </td>
+                                    <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                        <div class="flex flex-col justify-center">
+                                            <h6 class="mb-0 leading-normal text-sm">{{ pos.price_gross }}</h6>
+                                        </div>
+                                    </td>
+                                    <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                        <div class="flex flex-col justify-center">
+                                            <h6 class="mb-0 leading-normal text-sm">{{ pos.total_price_net }}</h6>
+                                        </div>
+                                    </td>
+                                    <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                        <div class="flex flex-col justify-center">
+                                            <h6 class="mb-0 leading-normal text-sm">{{ pos.total_price_gross }}</h6>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                                <tr class="bg-gray-200 font-semibold">
+                                    <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border" colspan="6">
+                                        <div class="flex flex-col justify-center">
+                                            <h6 class="mb-0 leading-normal text-lg">Total</h6>
+                                        </div>
+                                    </td>
+                                    <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                        <div class="flex flex-col justify-center">
+                                            <h6 class="mb-0 leading-normal text-lg">{{total_quantity }}</h6>
+                                        </div>
+                                    </td>
+                                    <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                        <div class="flex flex-col justify-center">
+                                            <h6 class="mb-0 leading-normal text-lg">{{ total_net }}</h6>
+                                        </div>
+                                    </td>
+                                    <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                        <div class="flex flex-col justify-center">
+                                            <h6 class="mb-0 leading-normal text-lg">{{ total_gross }}</h6>
+                                        </div>
+                                    </td>
+                                    <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                        <div class="flex flex-col justify-center">
+                                            <h6 class="mb-0 leading-normal text-lg">{{ total_price_net }}</h6>
+                                        </div>
+                                    </td>
+                                    <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                        <div class="flex flex-col justify-center">
+                                            <h6 class="mb-0 leading-normal text-lg">{{ total_price_gross }}</h6>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                {% elif search_query %}
+                <div class="mt-6 text-red-500">No matching positions found.</div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    {% include 'includes/footer.html' %}    
+</div>
+<script>
+    $(document).ready(function() {
+        $('#product_search').select2({
+            placeholder: 'Search by Product ID or Name',
+            allowClear: true,
+            ajax: {
+                url: `{% url 'api:search_product_suggestions' %}`,
+                dataType: 'json',
+                delay: 250,
+                data: function (params) {
+                    return { q: params.term };
+                },
+                processResults: function (data) {
+                    return { results: data.results };
+                }
+            }
+        });
+    
+        // If there is a value from before, automatically set it again
+        {% if search_query %}
+        let initialOption = new Option("{{ selected_product_id }} - {{ selected_product_name }}", "{{ search_query }}", true, true);
+        $('#product_search').append(initialOption).trigger('change');
+        {% endif %}
+    });
+</script>    
+{% endblock content %}

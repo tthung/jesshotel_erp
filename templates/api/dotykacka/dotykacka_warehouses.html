@@ -1,0 +1,241 @@
+{% extends 'layouts/base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="w-full px-6 py-6 mx-auto">
+    <!-- cards row 4 -->
+    <div class="flex flex-wrap my-6 -mx-3">
+        <!-- card 1 -->
+        <div class="w-full max-w-full px-3 mt-0 mb-6 md:mb-0 md:flex-none lg:flex-none">
+            <div class="border-black/12.5 shadow-soft-xl relative flex min-w-0 flex-col break-words rounded-2xl border-0 border-solid bg-white bg-clip-border">
+                <div class="border-black/12.5 mb-0 rounded-t-2xl border-b-0 border-solid bg-white p-6 pb-0">
+                    <div class="flex flex-wrap mt-0 -mx-3">
+                        <div class="flex-none w-7/12 max-w-full px-3 mt-0 lg:w-1/2 lg:flex-none">
+                            <h2 class="text-2xl font-semibold">Warehouses List</h2>
+                            <div class="flex space-x-4">
+                                <div class="flex flex-wrap items-center space-x-4 mb-4">
+                                    <!-- Page Group Select + Update -->
+                                    <div class="flex space-x-2 px-1">
+                                        <div class="w-30 px-1">
+                                            <button id="updateWarehousesBtn" class="inline-block w-full px-6 py-3 font-bold text-center text-white uppercase align-middle transition-all bg-transparent border-0 rounded-lg cursor-pointer shadow-soft-md bg-x-25 bg-150 leading-pro text-xs ease-soft-in tracking-tight-soft bg-gradient-to-tl from-green-600 to-cyan-400 hover:scale-102 hover:shadow-soft-xs active:opacity-85">Update</button>
+                                        </div>
+                                    </div>
+                                    <!-- Search Form -->
+                                    <div class="px-1">
+                                        <form method="GET" action="" class="flex space-x-2">
+                                            <div class="px-1">
+                                                <input type="text" name="search" placeholder="Search by ID or Name" value="{{ search_query }}" class="border px-4 py-2 rounded">
+                                            </div>
+                                            <div class="w-30 px-1">
+                                                <button type="submit" class="inline-block w-full px-6 py-3 font-bold text-center text-white uppercase align-middle transition-all bg-transparent border-0 rounded-lg cursor-pointer shadow-soft-md bg-x-25 bg-150 leading-pro text-xs ease-soft-in tracking-tight-soft bg-gradient-to-tl from-slate-600 to-cyan-400 hover:scale-102 hover:shadow-soft-xs active:opacity-85">Search</button>
+                                            </div>
+                                        </form>
+                                    </div>
+                                </div>                                              
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="flex-auto p-6 px-0 pb-2">
+                    <div class="overflow-x-auto bg-white shadow-md rounded-lg">
+                        <table class="items-center w-full mb-0 align-top border-gray-200 text-slate-500 border-collapse">
+                            <thead class="align-bottom">
+                                <tr>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Warehouse ID</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Cloud ID</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Warehouse Name</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Barcode</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Deleted</th>  
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Enabled</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Version Date</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for warehouse in warehouses %}
+                                <tr class="cursor-pointer hover:bg-gray-100 border-collapse">
+                                    <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                        <button onclick="openEditModal({{ warehouse.warehouse_id }}, '{{ warehouse.name }}', '{{ warehouse.barcode }}', '{{ warehouse.enabled }}', '{{ warehouse.fakturownia_warehouse.id }}')"
+                                            class="text-blue-600 hover:text-blue-800 font-semibold">
+                                            {{ warehouse.warehouse_id }}
+                                        </button>
+                                    </td>
+                                    <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                        <div class="flex flex-col justify-center">
+                                            <p class="mb-0 text-sm font-semibold leading-normal">{{ warehouse.cloud_id }}</p>
+                                        </div>
+                                    </td>
+                                    <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                        <div class="flex flex-col justify-center">
+                                            <p class="mb-0 text-sm font-semibold leading-normal">{{ warehouse.name }}</p>
+                                        </div>
+                                    </td>
+                                    <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                        <div class="flex flex-col justify-center">
+                                            <p class="mb-0 text-sm font-semibold leading-normal">{{ warehouse.barcode }}</p>
+                                        </div>
+                                    </td>
+                                    <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                        <div class="flex flex-col justify-center">
+                                            {% if warehouse.deleted %}
+                                                <h6 class="mb-0 leading-normal text-sm text-red-500">Yes</h6>
+                                            {% else %}
+                                                <h6 class="mb-0 leading-normal text-sm text-green-500">No</h6>
+                                            {% endif %}
+                                        </div>
+                                    </td>
+                                    <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                        <div class="flex flex-col justify-center">
+                                            {% if warehouse.enabled %}
+                                                <h6 class="mb-0 leading-normal text-sm text-green-500">Yes</h6>
+                                            {% else %}
+                                                <h6 class="mb-0 leading-normal text-sm text-red-500">No</h6>
+                                            {% endif %}
+                                        </div>
+                                    </td>
+                                    <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                        <div class="flex flex-col justify-center">
+                                            <p class="mb-0 text-sm font-semibold leading-normal">{{ warehouse.version_date|date:"d/m/Y H:i:s"  }}</p>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="11" class="text-center py-4">No warehouses found.</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                        <!-- Phân trang -->
+                        <div class="mt-4">
+                            {% if warehouses.has_previous %}
+                                <a href="?page=1&search={{ search_query }}" class="px-3 py-1 border">First</a>
+                                <a href="?page={{ warehouses.previous_page_number }}&search={{ search_query }}" class="px-3 py-1 border">Previous</a>
+                            {% endif %}
+                
+                            <span class="px-3 py-1 border">Page {{ warehouses.number }} / {{ warehouses.paginator.num_pages }}</span>
+                
+                            {% if warehouses.has_next %}
+                                <a href="?page={{ warehouses.next_page_number }}&search={{ search_query }}" class="px-3 py-1 border">Next</a>
+                                <a href="?page={{ warehouses.paginator.num_pages }}&search={{ search_query }}" class="px-3 py-1 border">Last</a>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% include 'includes/footer.html' %}
+    <!-- Modal Edit Event -->
+    <div id="loadingModal" class="fixed inset-0 hidden flex items-center justify-center bg-white bg-opacity-50 z-50">
+        <div class="border-black/12.5 shadow-soft-xl relative flex min-w-0 flex-col break-words rounded-2xl border-0 border-solid bg-white bg-clip-border p-6">
+            <div class="flex flex-row items-center space-x-4">
+                <!-- Spinner -->
+                <div class="w-12 h-12 rounded-full border-4 border-solid border-green-500 border-t-transparent animate-spin"></div>
+                <!-- Text -->
+                <span class="text-lg font-semibold text-gray-700 px-4">Updating Warehouses: </span>
+                <span id="pageStatus" class="text-lg font-bold text-green-700"></span>
+            </div>
+        </div>
+    </div>
+    <!-- End Pop-up View for Edit -->    
+    <div id="editModal" class="fixed inset-0 hidden items-center justify-center bg-opacity-50">
+        <div class="bg-white rounded-lg p-6 shadow-xl">
+            <h3 class="text-lg font-semibold mb-4">Edit Warehouse</h3>
+            <form id="editWarehouseForm" method="POST" action="{% url 'api:edit_warehouse_dotykacka' %}">
+                {% csrf_token %}
+                
+                <input type="hidden" name="warehouse_id" id="edit_warehouse_id">
+    
+                <label class="block mb-2 text-sm font-medium">Warehouse Name</label>
+                <input type="text" name="name" id="edit_warehouse_name" class="w-full px-3 py-2 border rounded-lg mb-4" required>
+    
+                <label class="block mb-2 text-sm font-medium">Barcode</label>
+                <input type="text" name="barcode" id="edit_warehouse_barcode" class="w-full px-3 py-2 border rounded-lg mb-4" required>
+    
+                <label class="block mb-2 text-sm font-medium">Enabled</label>
+                <input type="checkbox" name="enabled" id="edit_warehouse_enabled" class="mr-2"> Enabled
+    
+                <label class="block mb-2 text-sm font-medium">Fakturownia Warehouse</label>
+                <select name="fakturownia_warehouse" id="edit_fakturownia_warehouse" class="w-full px-3 py-2 border rounded-lg mb-4">
+                    {% for value, label in fakturownia_warehouse_choices %}
+                    <option value="{{ value }}">{{ label }}</option>
+                    {% endfor %}
+                </select>
+                <div class="flex justify-end mt-4">
+                    <div class="w-30 px-1">
+                        <button type="button" onclick="closeEditModal()" class="inline-block w-full px-6 py-3 font-bold text-center text-white uppercase align-middle transition-all bg-transparent border-0 rounded-lg cursor-pointer shadow-soft-md bg-x-25 bg-150 leading-pro text-xs ease-soft-in tracking-tight-soft bg-gradient-to-tl from-red-600 to-slate-300 hover:scale-102 hover:shadow-soft-xs active:opacity-85">Cancel</button>
+                    </div>
+                    <div class="w-30 px-1">
+                        <button type="submit" class="inline-block w-full px-6 py-3 font-bold text-center text-white uppercase align-middle transition-all bg-transparent border-0 rounded-lg cursor-pointer shadow-soft-md bg-x-25 bg-150 leading-pro text-xs ease-soft-in tracking-tight-soft bg-gradient-to-tl from-green-600 to-cyan-400 hover:scale-102 hover:shadow-soft-xs active:opacity-85">Save</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+    <!-- End Pop-up View for Edit -->   
+</div>
+<script>
+    document.getElementById("updateWarehousesBtn").addEventListener("click", function () {
+        document.getElementById('loadingModal').classList.remove('hidden');
+        let currentPage = 1;
+        document.getElementById("pageStatus").textContent = `${currentPage}`;
+        let interval = setInterval(function() {
+            currentPage++;
+            document.getElementById("pageStatus").textContent = `${currentPage}`;
+        }, 300);
+        fetch(`{% url 'api:update_warehouses' %}`, {
+            method: "POST",
+            headers: {
+                "X-CSRFToken": "{{ csrf_token }}"
+            }
+        })
+        .then(response => {
+            clearInterval(interval);
+            if (!response.ok) throw new Error(`HTTP error! Status: ${response.status}`);
+            return response.json();
+        })
+        .then(data => {
+            document.getElementById("pageStatus").textContent = "Done";
+            setTimeout(() => {
+                document.getElementById("loadingModal").classList.add("hidden");
+                Swal.fire({
+                    title: "Success!",
+                    text: data.message,
+                    icon: "success",
+                    customClass: {
+                        confirmButton: 'bg-teal-500 text-white px-4 py-2 rounded shadow hover:bg-teal-600'
+                    },
+                    buttonsStyling: false
+                }).then(() => location.reload());
+            }, 500);
+        })
+        .catch(error => {
+            document.getElementById("loadingModal").classList.add("hidden");
+            console.error("Fetch error:", error);
+            Swal.fire({
+                title: "Error!",
+                text: "Error updating warehouses: " + error.message,
+                icon: "error",
+                customClass: {
+                    confirmButton: 'bg-red-500 text-white px-4 py-2 rounded shadow hover:bg-red-600'
+                },
+                buttonsStyling: false
+            }).then(() => {
+                location.reload();
+            });
+        });
+    });
+
+    function openEditModal(id, name, barcode, enabled, fakturownia_warehouse_id) {
+        document.getElementById('edit_warehouse_id').value = id;
+        document.getElementById('edit_warehouse_name').value = name;
+        document.getElementById('edit_warehouse_barcode').value = barcode;
+        document.getElementById('edit_warehouse_enabled').checked = (enabled && enabled.toString().toLowerCase() === "true");
+        document.getElementById('edit_fakturownia_warehouse').value = fakturownia_warehouse_id;
+        document.getElementById('editModal').classList.remove('hidden');
+    }
+    function closeEditModal() {
+        document.getElementById('editModal').classList.add('hidden');
+    }
+</script>
+{% endblock content %}

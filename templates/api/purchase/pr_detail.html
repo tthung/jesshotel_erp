@@ -1,0 +1,217 @@
+{% extends 'layouts/base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="w-full px-6 py-6 mx-auto">
+
+    <div class="flex flex-wrap my-6 -mx-3">
+        <!-- card 1 -->
+        <div class="w-full max-w-full px-3 mt-0 mb-6 md:mb-0 md:flex-none lg:flex-none">
+            <div class="border-black/12.5 shadow-soft-xl relative flex min-w-0 flex-col break-words rounded-2xl border-0 border-solid bg-white bg-clip-border">
+                <div class="border-black/12.5 mb-0 rounded-t-2xl border-b-0 border-solid bg-white p-6 pb-0">
+                    <div class="flex flex-wrap mt-0 -mx-3">
+                        <div class="flex-none max-w-full px-3 mt-0">
+                            <h2 class="text-2xl font-semibold">Phiếu đặt hàng / Purchase Request #{{ pr.id }}</h2>
+                            <div class="flex space-x-4">
+                                <div class="w-50 px-1">
+                                    <a href="{% url 'api:pr_list_view' %}" class="inline-block w-30 px-6 py-3 font-bold text-center text-white uppercase align-middle transition-all bg-transparent border-0 rounded-lg cursor-pointer shadow-soft-md bg-x-25 bg-150 leading-pro text-xs ease-soft-in tracking-tight-soft bg-gradient-to-tl from-green-600 to-cyan-400 hover:scale-102 hover:shadow-soft-xs active:opacity-85">Danh sách / List</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="flex-auto p-6 px-4 pb-2">
+                    <div class="overflow-x-auto bg-white shadow-md rounded-lg">
+                        <div class="mb-4 grid grid-cols-1 md:grid-cols-3 gap-4">
+                            <div><b>Nhà cung cấp / Supplier:</b> {{ pr.supplier.name }}</div>
+                            <div><b>Ngày / Date:</b> {{ pr.request_date|date:"d/m/Y" }}</div>
+                            <div><b>Trạng thái / Status:</b> {{ pr.get_status_display }}</div>
+                            <div><b>Kho dự kiến / Expected warehouse:</b> {{ pr.target_warehouse }}</div>
+                            <div class="md:col-span-3"><b>Ghi chú / Note:</b> {{ pr.note }}</div>
+                        </div>
+                        
+                        <div class="overflow-x-auto bg-white shadow rounded mb-4">
+                            <table class="items-center w-full mb-0 align-top border-gray-200 text-slate-500 border-collapse">
+                              <thead class="bg-gray-50">
+                                <tr>
+                                  <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">#</th>
+                                  <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Sản phẩm / Product</th>
+                                  <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">SL / Quantity</th>
+                                  <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">ĐVT / Unit</th>
+                                  <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">NET / Net</th>
+                                  <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">VAT / VAT</th>
+                                  <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">GROSS / Gross</th>
+                                  <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Ghi chú / Note</th>
+                                </tr>
+                              </thead>
+                              <tbody>
+                                {% for it in items %}
+                                <tr>
+                                  <td class="border px-2 py-1 text-center">
+                                    <div class="flex flex-col justify-center">
+                                        <h6 class="mb-0 leading-normal text-sm">{{ forloop.counter }}</h6>
+                                    </div>
+                                  </td>
+                                  <td class="border px-2 py-1">
+                                    <div class="flex flex-col justify-center">
+                                        <h6 class="mb-0 leading-normal text-sm">{% if it.product %}[{{ it.product.id }}]{% endif %} {{ it.product_name }}
+                                    </div>
+                                  </td>
+                                  <td class="border px-2 py-1 text-center">
+                                    <div class="flex flex-col justify-center">
+                                      <h6 class="mb-0 leading-normal text-sm">{{ it.quantity }}</h6>
+                                    </div>
+                                  </td>
+                                  <td class="border px-2 py-1 text-center">
+                                    <div class="flex flex-col justify-center">
+                                      <h6 class="mb-0 leading-normal text-sm">{{ it.unit }}</h6>
+                                    </div>
+                                  </td>
+                                  <td class="border px-2 py-1 text-center">
+                                    <div class="flex flex-col justify-center">
+                                      <h6 class="mb-0 leading-normal text-sm">{{ it.last_price_net }}</h6>
+                                    </div>
+                                  </td>
+                                  <td class="border px-2 py-1 text-center">
+                                    <div class="flex flex-col justify-center">
+                                      <h6 class="mb-0 leading-normal text-sm">{{ it.vat }}</h6>
+                                    </div>
+                                  </td>
+                                  <td class="border px-2 py-1 text-center">
+                                    <div class="flex flex-col justify-center">
+                                      <h6 class="mb-0 leading-normal text-sm">{{ it.last_price_gross }}</h6>
+                                    </div>
+                                  </td>
+                                  <td class="border px-2 py-1 text-center">
+                                    <div class="flex flex-col justify-center">
+                                      <h6 class="mb-0 leading-normal text-sm">{{ it.note }}</h6>
+                                    </div>
+                                  </td>
+                                </tr>
+                                {% empty %}
+                                <tr><td colspan="8" class="border px-3 py-6 text-center text-gray-500">Không có dòng nào</td></tr>
+                                {% endfor %}
+                              </tbody>
+                            </table>
+                          </div>
+                        <div class="flex items-center gap-2">
+                            {% if pr.status == "draft" %}
+                              <button id="btnSubmit" class="inline-block w-50 px-6 py-3 font-bold text-center text-white uppercase align-middle transition-all bg-transparent border-0 rounded-lg cursor-pointer shadow-soft-md bg-x-25 bg-150 leading-pro text-xs ease-soft-in tracking-tight-soft bg-gradient-to-tl from-green-600 to-cyan-400 hover:scale-102 hover:shadow-soft-xs active:opacity-85">Gửi duyệt / Submit</button>
+                            {% endif %}
+                            {% if pr.status == "submitted" %}
+                                {%if request.user.is_superuser or request.user.is_manager %}
+                                    <button id="btnApprove" class="inline-block w-50 px-6 py-3 font-bold text-center text-white uppercase align-middle transition-all bg-transparent border-0 rounded-lg cursor-pointer shadow-soft-md bg-x-25 bg-150 leading-pro text-xs ease-soft-in tracking-tight-soft bg-gradient-to-tl from-green-600 to-cyan-400 hover:scale-102 hover:shadow-soft-xs active:opacity-85">Duyệt / Approve</button>
+                                    <button id="btnReject" class="inline-block w-50 px-6 py-3 font-bold text-center text-white uppercase align-middle transition-all bg-transparent border-0 rounded-lg cursor-pointer shadow-soft-md bg-x-25 bg-150 leading-pro text-xs ease-soft-in tracking-tight-soft bg-gradient-to-tl from-red-600 to-slate-300 hover:scale-102 hover:shadow-soft-xs active:opacity-85">Từ chối / Reject</button>
+                                {% endif %}
+                            {% endif %}
+                            {% if pr.status == "approved" %}
+                                <a href="{% url 'api:pr_export_pdf' pr.id %}"
+                                   class="inline-block w-30 px-6 py-3 font-bold text-center text-white uppercase align-middle transition-all bg-transparent border-0 rounded-lg cursor-pointer shadow-soft-md bg-x-25 bg-150 leading-pro text-xs ease-soft-in tracking-tight-soft bg-gradient-to-tl from-blue-600 to-cyan-400 hover:scale-102 hover:shadow-soft-xs active:opacity-85">
+                                    Export PDF
+                                </a>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% include 'includes/footer.html' %}
+</div>
+<script>
+    (async function(){
+  async function post(url){
+    const res = await fetch(url, {method: 'POST', headers: {'X-CSRFToken': '{{ csrf_token }}'}});
+    if (!res.ok) throw new Error(await res.text());
+    return res.json();
+  }
+  const submitBtn = document.getElementById('btnSubmit');
+  if (submitBtn){
+    submitBtn.addEventListener('click', async ()=>{
+      try{
+        const data = await post("{% url 'api:pr_submit_view' pr.id %}");
+        Swal.fire({
+            title: "Submitted!",
+            text: data.message,
+            icon: "success",
+            customClass: {
+                confirmButton: 'bg-teal-500 text-white px-4 py-2 rounded shadow hover:bg-teal-600'
+            },
+            buttonsStyling: false
+        }).then(() => location.reload());
+      }catch(e){ 
+        Swal.fire({
+            title: "Error!",
+            text: "Error submitting purchase request: " + e.message,
+            icon: "error",
+            customClass: {
+                confirmButton: 'bg-red-500 text-white px-4 py-2 rounded shadow hover:bg-red-600'
+            },
+            buttonsStyling: false
+        }).then(() => {
+            location.reload();
+        });
+      }
+    });
+  }
+  const approveBtn = document.getElementById('btnApprove');
+  if (approveBtn){
+    approveBtn.addEventListener('click', async ()=>{
+      try{
+        const data = await post("{% url 'api:pr_approve_view' pr.id %}");
+        Swal.fire({
+            title: "Approved!",
+            text: data.message,
+            icon: "success",
+            customClass: {
+                confirmButton: 'bg-teal-500 text-white px-4 py-2 rounded shadow hover:bg-teal-600'
+            },
+            buttonsStyling: false
+        }).then(() => location.reload());
+      }catch(e){ 
+        Swal.fire({
+            title: "Error!",
+            text: "Error approving purchase request: " + e.message,
+            icon: "error",
+            customClass: {
+                confirmButton: 'bg-red-500 text-white px-4 py-2 rounded shadow hover:bg-red-600'
+            },
+            buttonsStyling: false
+        }).then(() => {
+            location.reload();
+        });
+      }
+    });
+  }
+  const rejectBtn = document.getElementById('btnReject');
+  if (rejectBtn){
+    rejectBtn.addEventListener('click', async ()=>{
+      try{
+        const data = await post("{% url 'api:pr_reject_view' pr.id %}");
+        Swal.fire({
+            title: "Rejected!",
+            text: data.message,
+            icon: "success",
+            customClass: {
+                confirmButton: 'bg-teal-500 text-white px-4 py-2 rounded shadow hover:bg-teal-600'
+            },
+            buttonsStyling: false
+        }).then(() => location.reload());
+      }catch(e){ 
+        Swal.fire({
+            title: "Error!",
+            text: "Error rejecting purchase request: " + e.message,
+            icon: "error",
+            customClass: {
+                confirmButton: 'bg-red-500 text-white px-4 py-2 rounded shadow hover:bg-red-600'
+            },
+            buttonsStyling: false
+        }).then(() => {
+            location.reload();
+        });
+      }
+    });
+  }
+})();
+</script>
+{% endblock content %}

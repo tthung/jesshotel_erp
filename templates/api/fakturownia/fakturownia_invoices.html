@@ -1,0 +1,556 @@
+{% extends 'layouts/base.html' %}
+{% load static %}
+
+{% block content %}
+<!-- cards -->
+<div class="w-full px-6 py-6 mx-auto">
+    <!-- cards row 4 -->
+    <div class="flex flex-wrap my-6 -mx-3">
+        <!-- card 1 -->
+        <div class="w-full max-w-full px-3 mt-0 mb-6 md:mb-0 md:flex-none lg:flex-none">
+            <div class="border-black/12.5 shadow-soft-xl relative flex min-w-0 flex-col break-words rounded-2xl border-0 border-solid bg-white bg-clip-border">
+                <div class="border-black/12.5 mb-0 rounded-t-2xl border-b-0 border-solid bg-white p-6 pb-0">
+                    <div class="flex flex-wrap mt-0 -mx-3">
+                        <div class="flex-none max-w-full px-3 mt-0 lg:flex-none">
+                            <h2 class="text-2xl font-semibold">Invoices List</h2>
+                            <div class="flex space-x-4">
+                                <!-- Đổi form này thành DIV -->
+                                <div class="px-4">
+                                    <label for="date_from">From:</label>
+                                    <input type="date" id="date_from" value="{{ date_from }}" class="border px-4 py-2 rounded" />
+
+                                    <label for="date_to">To:</label>
+                                    <input type="date" id="date_to" value="{{ date_to }}" class="border px-4 py-2 rounded" />
+
+                                    <button id="updateInvoicesBtn" class="inline-block w-30 px-6 py-3 font-bold text-center text-white uppercase align-middle transition-all bg-transparent border-0 rounded-lg cursor-pointer shadow-soft-md bg-x-25 bg-150 leading-pro text-xs ease-soft-in tracking-tight-soft bg-gradient-to-tl from-green-600 to-cyan-400 hover:scale-102 hover:shadow-soft-xs active:opacity-85">
+                                        Update
+                                    </button>
+                                </div>
+                                <form method="GET" action="" class="px-4">
+                                    <input type="text" name="search" placeholder="Search by ID or Name" value="{{ search_query }}" class="border px-4 py-2 rounded">
+                                    <button type="submit" class="inline-block w-30 px-6 py-3 font-bold text-center text-white uppercase align-middle transition-all bg-transparent border-0 rounded-lg cursor-pointer shadow-soft-md bg-x-25 bg-150 leading-pro text-xs ease-soft-in tracking-tight-soft bg-gradient-to-tl from-slate-600 to-cyan-400 hover:scale-102 hover:shadow-soft-xs active:opacity-85">Search</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="flex-auto p-6 px-0 pb-2">
+                    <div class="overflow-x-auto bg-white shadow-md rounded-lg">
+                        <table class="items-center w-full mb-0 align-top border-gray-200 text-slate-500 border-collapse">
+                            <thead class="align-bottom">
+                                <tr>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Invoice Number</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">User ID</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Sell Date</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Payment Online</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Payment Type</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Price Net</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Price Gross</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Currency</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Status</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Seller Name</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Seller Tax No</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Seller Street</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Seller Post Code</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Seller City</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Seller Country</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Seller email</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Seller Phone</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Seller Fax</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Seller Person</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Seller Bank Account</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Client ID</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Buyer Name</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Buyer Tax No</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Buyer Post Code</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Buyer City</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Buyer Street</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Buyer Country</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Buyer Email</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Buyer Phone</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Buyer Bank Account</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Buyer Bank</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Created At</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Updated At</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Token</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Kind</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Kind Text</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Department ID</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Payment To</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Paid</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Lang</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Issue Date</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Price Tax</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Additional Info Desc</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Product Cache</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Warehouse ID</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Paid Date</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Product ID</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Invoice Template ID</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Payment To Kind</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Discount Kind</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Exchange Kind</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Exchange Rate</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Accounting Kind</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Delivery Date</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Transaction Date</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Exchange Rate Den</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Exchange Currency Rate Den</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Accounting VAT Tax Date</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Accounting Income Tax Date</th> 
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Sales Code</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Overdue</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Tax Visible</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Get Tax Name</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Tax Name Type</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Calculating Strategy</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for invoice in invoices %}
+                                    <tr class="cursor-pointer hover:bg-gray-100 border-collapse">
+                                        <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                            <div class="flex flex-col justify-center">
+                                                <h6 class="mb-0 leading-normal text-sm">
+                                                    <a href="https://jessinc.fakturownia.pl/invoices/{{ invoice.id }}"
+                                                        target="_blank"
+                                                        class="text-blue-600 hover:text-blue-800 underline">
+                                                        {{ invoice.number }}
+                                                    </a>
+                                                </h6>
+                                            </div>
+                                        </td>
+                                        <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                            <div class="flex flex-col justify-center">
+                                                <h6 class="mb-0 leading-normal text-sm">{{ invoice.user_id }}</h6>
+                                            </div>
+                                        </td>
+                                        <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                            <div class="flex flex-col justify-center">
+                                                <h6 class="mb-0 leading-normal text-sm">{{ invoice.sell_date|date:"d/m/Y" }}</h6>
+                                            </div>
+                                        </td>
+                                        <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                            <div class="flex flex-col justify-center">
+                                                <a href="{{ invoice.view_url }}" target="_blank">
+                                                    <h6 class="mb-0 leading-normal text-sm text-blue-600 hover:text-blue-800 underline">
+                                                        <a href="{{ invoice.view_url }}"
+                                                        target="_blank"
+                                                        class="text-blue-600 hover:text-blue-800 underline">
+                                                        Payment Online
+                                                    </a>
+                                                    </h6>
+                                                </a>
+                                            </div>
+                                        </td>
+                                        <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                            <div class="flex flex-col justify-center">
+                                                <h6 class="mb-0 leading-normal text-sm">{{ invoice.payment_type }}</h6>
+                                            </div>
+                                        </td>
+                                        <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                            <div class="flex flex-col justify-center">
+                                                <h6 class="mb-0 leading-normal text-sm">{{ invoice.price_net }}</h6>
+                                            </div>
+                                        </td>
+                                        <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                            <div class="flex flex-col justify-center">
+                                                <h6 class="mb-0 leading-normal text-sm">{{ invoice.price_gross }}</h6>
+                                            </div>
+                                        </td>
+                                        <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                            <div class="flex flex-col justify-center">
+                                                <h6 class="mb-0 leading-normal text-sm">{{ invoice.currency }}</h6>
+                                            </div>
+                                        </td>
+                                        <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                            <div class="flex flex-col justify-center">
+                                                <h6 class="mb-0 leading-normal text-sm">{{ invoice.status }}</h6>
+                                            </div>
+                                        </td>
+                                        <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                            <div class="flex flex-col justify-center">
+                                                <h6 class="mb-0 leading-normal text-sm">{{ invoice.seller_name }}</h6>
+                                            </div>
+                                        </td>
+                                        <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                            <div class="flex flex-col justify-center">
+                                                <h6 class="mb-0 leading-normal text-sm">{{ invoice.seller_tax_no }}</h6>
+                                            </div>
+                                        </td>
+                                        <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                            <div class="flex flex-col justify-center">
+                                                <h6 class="mb-0 leading-normal text-sm">{{ invoice.seller_street }}</h6>
+                                            </div>
+                                        </td>
+                                        <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                            <div class="flex flex-col justify-center">
+                                                <h6 class="mb-0 leading-normal text-sm">{{ invoice.seller_post_code }}</h6>
+                                            </div>
+                                        </td>
+                                        <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                            <div class="flex flex-col justify-center">
+                                                <h6 class="mb-0 leading-normal text-sm">{{ invoice.seller_city }}</h6>
+                                            </div>
+                                        </td>
+                                        <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                            <div class="flex flex-col justify-center">
+                                                <h6 class="mb-0 leading-normal text-sm">{{ invoice.seller_country }}</h6>
+                                            </div>
+                                        </td>
+                                        <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                            <div class="flex flex-col justify-center">
+                                                <h6 class="mb-0 leading-normal text-sm">{{ invoice.seller_email }}</h6>
+                                            </div>
+                                        </td>
+                                        <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                            <div class="flex flex-col justify-center">
+                                                <h6 class="mb-0 leading-normal text-sm">{{ invoice.seller_phone }}</h6>
+                                            </div>
+                                        </td>
+                                        <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                            <div class="flex flex-col justify-center">
+                                                <h6 class="mb-0 leading-normal text-sm">{{ invoice.seller_fax }}</h6>
+                                            </div>
+                                        </td>
+                                        <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                            <div class="flex flex-col justify-center">
+                                                <h6 class="mb-0 leading-normal text-sm">{{ invoice.seller_person }}</h6>
+                                            </div>
+                                        </td>
+                                        <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                            <div class="flex flex-col justify-center">
+                                                <h6 class="mb-0 leading-normal text-sm">{{ invoice.seller_bank_account }}</h6>
+                                            </div>
+                                        </td>
+                                        <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                            <div class="flex flex-col justify-center">
+                                                <h6 class="mb-0 leading-normal text-sm">
+                                                    <a href="{% url 'api:fakturownia_client_products_statistics_view' %}?client_id={{ invoice.client_id }}"
+                                                        target="_blank"
+                                                        class="text-blue-600 hover:text-blue-800 underline">
+                                                        {{ invoice.client_id }}
+                                                    </a>
+                                                </h6>
+                                            </div>
+                                        </td>
+                                        <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                            <div class="flex flex-col justify-center">
+                                                <h6 class="mb-0 leading-normal text-sm">{{ invoice.buyer_name }}</h6>
+                                            </div>
+                                        </td>
+                                        <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                            <div class="flex flex-col justify-center">
+                                                <h6 class="mb-0 leading-normal text-sm">{{ invoice.buyer_tax_no }}</h6>
+                                            </div>
+                                        </td>
+                                        <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                            <div class="flex flex-col justify-center">
+                                                <h6 class="mb-0 leading-normal text-sm">{{ invoice.buyer_post_code }}</h6>
+                                            </div>
+                                        </td>
+                                        <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                            <div class="flex flex-col justify-center">
+                                                <h6 class="mb-0 leading-normal text-sm">{{ invoice.buyer_city }}</h6>
+                                            </div>
+                                        </td>
+                                        <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                            <div class="flex flex-col justify-center">
+                                                <h6 class="mb-0 leading-normal text-sm">{{ invoice.buyer_street }}</h6>
+                                            </div>
+                                        </td>
+                                        <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                            <div class="flex flex-col justify-center">
+                                                <h6 class="mb-0 leading-normal text-sm">{{ invoice.buyer_country }}</h6>
+                                            </div>
+                                        </td>
+                                        <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                            <div class="flex flex-col justify-center">
+                                                <h6 class="mb-0 leading-normal text-sm">{{ invoice.buyer_email }}</h6>
+                                            </div>
+                                        </td>
+                                        <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                            <div class="flex flex-col justify-center">
+                                                <h6 class="mb-0 leading-normal text-sm">{{ invoice.buyer_phone }}</h6>
+                                            </div>
+                                        </td>
+                                        <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                            <div class="flex flex-col justify-center">
+                                                <h6 class="mb-0 leading-normal text-sm">{{ invoice.buyer_bank_account }}</h6>
+                                            </div>
+                                        </td>
+                                        <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                            <div class="flex flex-col justify-center">
+                                                <h6 class="mb-0 leading-normal text-sm">{{ invoice.buyer_bank }}</h6>
+                                            </div>
+                                        </td>
+                                        <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                            <div class="flex flex-col justify-center">
+                                                <h6 class="mb-0 leading-normal text-sm">{{ invoice.created_at|date:"d/m/Y H:i:s" }}</h6>
+                                            </div>
+                                        </td>
+                                        <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                            <div class="flex flex-col justify-center">
+                                                <h6 class="mb-0 leading-normal text-sm">{{ invoice.updated_at|date:"d/m/Y H:i:s" }}</h6>
+                                            </div>
+                                        </td>
+                                        <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                            <div class="flex flex-col justify-center">
+                                                <h6 class="mb-0 leading-normal text-sm">{{ invoice.token }}</h6>
+                                            </div>
+                                        </td>
+                                        <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                            <div class="flex flex-col justify-center">
+                                                <h6 class="mb-0 leading-normal text-sm">{{ invoice.kind }}</h6>
+                                            </div>
+                                        </td>
+                                        <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                            <div class="flex flex-col justify-center">
+                                                <h6 class="mb-0 leading-normal text-sm">{{ invoice.kind_text }}</h6>
+                                            </div>
+                                        </td>
+                                        <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                            <div class="flex flex-col justify-center">
+                                                <h6 class="mb-0 leading-normal text-sm">{{ invoice.department_id }}</h6>
+                                            </div>
+                                        </td>
+                                        <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                            <div class="flex flex-col justify-center">
+                                                <h6 class="mb-0 leading-normal text-sm">{{ invoice.payment_to|date:"d/m/Y" }}</h6>
+                                            </div>
+                                        </td>
+                                        <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                            <div class="flex flex-col justify-center">
+                                                <h6 class="mb-0 leading-normal text-sm">{{ invoice.paid }}</h6>
+                                            </div>
+                                        </td>
+                                        <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                            <div class="flex flex-col justify-center">
+                                                <h6 class="mb-0 leading-normal text-sm">{{ invoice.lang }}</h6>
+                                            </div>
+                                        </td>
+                                        <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                            <div class="flex flex-col justify-center">
+                                                <h6 class="mb-0 leading-normal text-sm">{{ invoice.issue_date|date:"d/m/Y" }}</h6>
+                                            </div>
+                                        </td>
+                                        <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                            <div class="flex flex-col justify-center">
+                                                <h6 class="mb-0 leading-normal text-sm">{{ invoice.price_tax }}</h6>
+                                            </div>
+                                        </td>
+                                        <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                            <div class="flex flex-col justify-center">
+                                                <h6 class="mb-0 leading-normal text-sm">{{ invoice.additional_info_desc }}</h6>
+                                            </div>
+                                        </td>
+                                        <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                            <div class="flex flex-col justify-center">
+                                                <h6 class="mb-0 leading-normal text-sm">{{ invoice.product_cache }}</h6>
+                                            </div>
+                                        </td>
+                                        <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                            <div class="flex flex-col justify-center">
+                                                <h6 class="mb-0 leading-normal text-sm">{{ invoice.warehouse_id }}</h6>
+                                            </div>
+                                        </td>
+                                        <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                            <div class="flex flex-col justify-center">
+                                                <h6 class="mb-0 leading-normal text-sm">{{ invoice.paid_date|date:"d/m/Y" }}</h6>
+                                            </div>
+                                        </td>
+                                        <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                            <div class="flex flex-col justify-center">
+                                                <h6 class="mb-0 leading-normal text-sm">{{ invoice.product_id }}</h6>
+                                            </div>
+                                        </td>
+                                        <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                            <div class="flex flex-col justify-center">
+                                                <h6 class="mb-0 leading-normal text-sm">{{ invoice.invoice_template_id }}</h6>
+                                            </div>
+                                        </td>
+                                        <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                            <div class="flex flex-col justify-center">
+                                                <h6 class="mb-0 leading-normal text-sm">{{ invoice.payment_to_kind }}</h6>
+                                            </div>
+                                        </td>
+                                        <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                            <div class="flex flex-col justify-center">
+                                                <h6 class="mb-0 leading-normal text-sm">{{ invoice.discount_type }}</h6>
+                                            </div>
+                                        </td>
+                                        <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                            <div class="flex flex-col justify-center">
+                                                <h6 class="mb-0 leading-normal text-sm">{{ invoice.exchange_kind }}</h6>
+                                            </div>
+                                        </td>
+                                        <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                            <div class="flex flex-col justify-center">
+                                                <h6 class="mb-0 leading-normal text-sm">{{ invoice.exchange_rate }}</h6>
+                                            </div>
+                                        </td>
+                                        <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                            <div class="flex flex-col justify-center">
+                                                <h6 class="mb-0 leading-normal text-sm">{{ invoice.accounting_kind }}</h6>
+                                            </div>
+                                        </td>
+                                        <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                            <div class="flex flex-col justify-center">
+                                                <h6 class="mb-0 leading-normal text-sm">{{ invoice.delivery_date|date:"d/m/Y" }}</h6>
+                                            </div>
+                                        </td>
+                                        <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                            <div class="flex flex-col justify-center">
+                                                <h6 class="mb-0 leading-normal text-sm">{{ invoice.transaction_date|date:"d/m/Y" }}</h6>
+                                            </div>
+                                        </td>
+                                        <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                            <div class="flex flex-col justify-center">
+                                                <h6 class="mb-0 leading-normal text-sm">{{ invoice.exchange_rate_den }}</h6>
+                                            </div>
+                                        </td>
+                                        <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                            <div class="flex flex-col justify-center">
+                                                <h6 class="mb-0 leading-normal text-sm">{{ invoice.exchange_currency_rate_den }}</h6>
+                                            </div>
+                                        </td>
+                                        <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                            <div class="flex flex-col justify-center">
+                                                <h6 class="mb-0 leading-normal text-sm">{{ invoice.accounting_vat_tax_date|date:"d/m/Y" }}</h6>
+                                            </div>
+                                        </td>
+                                        <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                            <div class="flex flex-col justify-center">
+                                                <h6 class="mb-0 leading-normal text-sm">{{ invoice.accounting_income_tax_date|date:"d/m/Y" }}</h6>
+                                            </div>
+                                        </td>
+                                        <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                            <div class="flex flex-col justify-center">
+                                                <h6 class="mb-0 leading-normal text-sm">{{ invoice.sales_code }}</h6>
+                                            </div>
+                                        </td>
+                                        <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                            <div class="flex flex-col justify-center">
+                                                <h6 class="mb-0 leading-normal text-sm">{{ invoice.overdue }}</h6>
+                                            </div>
+                                        </td>
+                                        <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                            <div class="flex flex-col justify-center">
+                                                <h6 class="mb-0 leading-normal text-sm">{{ invoice.tax_visible }}</h6>
+                                            </div>
+                                        </td>
+                                        <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                            <div class="flex flex-col justify-center">
+                                                <h6 class="mb-0 leading-normal text-sm">{{ invoice.get_tax_name }}</h6>
+                                            </div>
+                                        </td>
+                                        <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                            <div class="flex flex-col justify-center">
+                                                <h6 class="mb-0 leading-normal text-sm">{{ invoice.tax_name_type }}</h6>
+                                            </div>
+                                        </td>
+                                        <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                            <div class="flex flex-col justify-center">
+                                                <h6 class="mb-0 leading-normal text-sm">{{ invoice.calculating_strategy }}</h6>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                {% empty %}
+                                    <tr>
+                                        <td colspan="60" class="border border-gray-300 px-4 py-2 text-center text-gray-500">No invoices available</td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                        <!-- Phân trang -->
+                        <div class="mt-4">
+                            {% if invoices.has_previous %}
+                                <a href="?page=1&search={{ search_query }}" class="px-3 py-1 border">First</a>
+                                <a href="?page={{ invoices.previous_page_number }}&search={{ search_query }}" class="px-3 py-1 border">Previous</a>
+                            {% endif %}
+
+                            <span class="px-3 py-1 border">Page {{ invoices.number }} / {{ invoices.paginator.num_pages }}</span>
+
+                            {% if invoices.has_next %}
+                                <a href="?page={{ invoices.next_page_number }}&search={{ search_query }}" class="px-3 py-1 border">Next</a>
+                                <a href="?page={{ invoices.paginator.num_pages }}&search={{ search_query }}" class="px-3 py-1 border">Last</a>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% include 'includes/footer.html' %}
+    <!-- Modal Edit Event -->
+    <div id="loadingModal" class="fixed inset-0 hidden flex items-center justify-center bg-white bg-opacity-50 z-50">
+        <div class="border-black/12.5 shadow-soft-xl relative flex min-w-0 flex-col break-words rounded-2xl border-0 border-solid bg-white bg-clip-border p-6">
+            <div class="flex flex-row items-center space-x-4">
+                <!-- Spinner -->
+                <div class="w-12 h-12 rounded-full border-4 border-solid border-green-500 border-t-transparent animate-spin"></div>
+                <!-- Text -->
+                <span class="text-lg font-semibold text-gray-700 px-4">Updating Invoices...</span>
+            </div>
+        </div>
+    </div>
+    <!-- End Pop-up View for Edit -->    
+</div>
+<script>
+    document.getElementById("updateInvoicesBtn").addEventListener("click", function () {
+        const dateFrom = document.getElementById("date_from").value;
+        const dateTo = document.getElementById("date_to").value;
+    
+        if (!dateFrom || !dateTo) {
+            Swal.fire({
+                title: "Error!",
+                text: "Please select both dates.",
+                icon: "error",
+                customClass: {
+                    confirmButton: 'bg-red-500 text-white px-4 py-2 rounded shadow hover:bg-red-600'
+                },
+                buttonsStyling: false
+            });
+            return;
+        }
+    
+        document.getElementById('loadingModal').classList.remove('hidden');
+    
+        const url = `{% url 'api:fetch_fakturownia_invoices' %}?date_from=${dateFrom}&date_to=${dateTo}`;
+    
+        fetch(url, {
+            method: "GET",
+            headers: { "X-CSRFToken": "{{ csrf_token }}" }
+        })
+        .then(response => {
+            if (!response.ok) throw new Error("Fetch error");
+            return response.json();
+        })
+        .then(data => {
+            document.getElementById("loadingModal").classList.add("hidden");
+            Swal.fire({
+                title: "Success!",
+                text: "Successfully:" + data.message,
+                icon: "success",
+                customClass: {
+                    confirmButton: 'bg-green-500 text-white px-4 py-2 rounded shadow hover:bg-green-600'
+                },
+                buttonsStyling: false
+            }).then(() => {
+                location.reload();
+            });
+        })
+        .catch(error => {
+            document.getElementById("loadingModal").classList.add("hidden");
+            Swal.fire({
+                title: "Error!",
+                text: "Error updating invoices: " + error.message,
+                icon: "error",
+                customClass: {
+                    confirmButton: 'bg-red-500 text-white px-4 py-2 rounded shadow hover:bg-red-600'
+                },
+                buttonsStyling: false
+            });
+        });
+    });
+</script>
+{% endblock content %}

@@ -1,0 +1,145 @@
+{% extends 'layouts/base.html' %}
+{% load static %}
+
+
+{% block content %}
+
+  <!-- cards -->
+  <div class="w-full px-6 py-6 mx-auto">
+    <!-- cards row 1 -->
+    <div class="flex flex-wrap my-6 -mx-3">
+      <!-- card 1 -->
+      <div class="w-full max-w-full px-3 md:w-1/2 md:flex-none lg:w-1/3 lg:flex-none">
+        <div class="border-black/12.5 shadow-soft-xl relative flex min-w-0 flex-col break-words rounded-2xl border-0 border-solid bg-white bg-clip-border">
+          <div class="border-black/12.5 mb-0 rounded-t-2xl border-b-0 border-solid bg-teal-500 p-6 pb-0">
+              <div class="flex flex-wrap mt-0 -mx-3">
+                  <div class="flex-none max-w-full px-3 mt-0 lg:flex-none">
+                    <h4>Total Running Shift</h4>
+                  </div>
+              </div>
+          </div>
+          <div class="flex-auto p-6 px-0 pb-2">
+              <div class="flex-none max-w-full px-3 mt-0 lg:flex-none">
+                <p><b>{{ running_events.count }}</b></p>
+              </div>
+          </div>
+        </div>
+      </div>    
+
+      <!-- card 1 -->
+      <div class="w-full max-w-full px-3 md:w-1/2 md:flex-none lg:w-1/3 lg:flex-none">
+        <div class="border-black/12.5 shadow-soft-xl relative flex min-w-0 flex-col break-words rounded-2xl border-0 border-solid bg-white bg-clip-border">
+          <div class="border-black/12.5 mb-0 rounded-t-2xl border-b-0 border-solid bg-teal-500 p-6 pb-0">
+              <div class="flex flex-wrap mt-0 -mx-3">
+                  <div class="flex-none max-w-full px-3 mt-0 lg:flex-none">
+                    <h4>Total Upcoming Shift</h4>
+                  </div>
+              </div>
+          </div>
+          <div class="flex-auto p-6 px-0 pb-2">
+              <div class="flex-none max-w-full px-3 mt-0 lg:flex-none">
+                <p><b>{{ upcoming_events.count }}</b></p>
+              </div>
+          </div>
+        </div>
+      </div>    
+
+      <!-- card 1 -->
+      <div class="w-full max-w-full px-3 md:w-1/2 md:flex-none lg:w-1/3 lg:flex-none">
+        <div class="border-black/12.5 shadow-soft-xl relative flex min-w-0 flex-col break-words rounded-2xl border-0 border-solid bg-white bg-clip-border">
+          <div class="border-black/12.5 mb-0 rounded-t-2xl border-b-0 border-solid bg-teal-500 p-6 pb-0">
+              <div class="flex flex-wrap mt-0 -mx-3">
+                  <div class="flex-none max-w-full px-3 mt-0 lg:flex-none">
+                    <h4>Total Completed Shift</h4>
+                  </div>
+              </div>
+          </div>
+          <div class="flex-auto p-6 px-0 pb-2">
+              <div class="flex-none max-w-full px-3 mt-0 lg:flex-none">
+                <p><b>{{ completed_events }}</b></p>
+              </div>
+          </div>
+        </div>
+      </div>    
+    </div>
+
+    <!-- cards row 2 -->
+    <div class="flex flex-wrap my-6 -mx-3">
+      <!-- card 1 -->
+      <div class="w-full max-w-full px-3 mt-0 mb-6 md:mb-0 md:w-1/2 md:flex-none lg:w-2/3 lg:flex-none">
+        <div class="border-black/12.5 shadow-soft-xl relative flex min-w-0 flex-col break-words rounded-2xl border-0 border-solid bg-white bg-clip-border">
+          <div class="border-black/12.5 mb-0 rounded-t-2xl border-b-0 border-solid bg-teal-500 p-6 pb-0">
+              <div class="flex flex-wrap mt-0 -mx-3">
+                  <div class="flex-none w-7/12 max-w-full px-3 mt-0 lg:w-1/2 lg:flex-none">
+                      <h6>Shift Overview</h6>
+                  </div>
+              </div>
+          </div>
+          <div class="flex-auto p-6 px-0 pb-2">
+              <div class="overflow-x-auto">
+                  <table class="items-center w-full mb-0 align-top border-gray-200 text-slate-500">
+                      <thead class="align-bottom">
+                          <tr>
+                              <th class="px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b border-l border-r letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Shift</th>
+                              <th class="px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b border-r letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Date</th>
+                              <th class="px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b border-r letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Start Time</th>
+                              <th class="px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b border-r letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">End Time</th>
+                              <th class="px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b border-r letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Duration</th>
+                          </tr>
+                      </thead>
+                      <tbody>
+                          {% for event in latest_events %}
+                          <tr>
+                              <td class="cursor-pointer hover:bg-gray-100">
+                                  <div class="p-2 align-middle bg-transparent border-b border-l border-r whitespace-nowrap">
+                                      <div class="flex flex-col justify-center">
+                                          <h6 class="mb-0 leading-normal text-sm">{{ event.title }}</h6>
+                                      </div>
+                                  </div>
+                              </td>
+                              <td class="cursor-pointer hover:bg-gray-100">
+                                <div class="p-2 align-middle bg-transparent border-b border-r whitespace-nowrap">
+                                  <div class="flex flex-col justify-center">
+                                    <h6 class="mb-0 leading-normal text-sm">{{ event.start|date:"d/m/Y" }}</h6>
+                                  </div>
+                                </div>
+                              </td>
+                              <td class="cursor-pointer hover:bg-gray-100">
+                                  <div class="p-2 align-middle bg-transparent border-b border-r whitespace-nowrap">
+                                    <div class="flex flex-col justify-center">
+                                        <h6 class="mb-0 leading-normal text-sm">{{ event.start|time:"H:i:s" }}</h6>
+                                    </div>
+                                  </div>
+                              </td>
+                              <td class="cursor-pointer hover:bg-gray-100">
+                                  <div class="p-2 align-middle bg-transparent border-b border-r whitespace-nowrap">
+                                    <div class="flex flex-col justify-center">
+                                        <h6 class="mb-0 leading-normal text-sm">{{ event.end|time:"H:i:s" }}</h6>
+                                    </div>
+                                  </div>
+                              </td>
+                              <td class="cursor-pointer hover:bg-gray-100">
+                                  <div class="p-2 align-middle bg-transparent border-b border-r whitespace-nowrap">
+                                    <div class="flex flex-col justify-center">
+                                        <h6 class="mb-0 leading-normal text-sm">{{ event.duration }}</h6>
+                                    </div>
+                                  </div>
+                              </td>
+                          </tr>
+                          {% empty %}
+                          <tr>
+                              <td colspan="4" class="cursor-pointer hover:bg-gray-100">
+                                  <span class="font-semibold leading-tight text-xs">No events available.</span>
+                              </td>
+                          </tr>
+                          {% endfor %}
+                      </tbody>
+                  </table>
+              </div>
+          </div>
+        </div>
+      </div>    
+    </div>
+    {% include 'includes/footer.html' %}
+</div>
+{% endblock content %}

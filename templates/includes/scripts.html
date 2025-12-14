@@ -1,0 +1,39 @@
+{% load static %}
+
+<script src="{% static 'assets/js/plugins/chartjs.min.js' %}" async></script>
+<!-- plugin for scrollbar  -->
+<script src="{% static 'assets/js/plugins/perfect-scrollbar.min.js' %}" async></script>
+<!-- github button -->
+<script async defer src="https://buttons.github.io/buttons.js"></script>
+<script type="text/javascript">
+    document.addEventListener("DOMContentLoaded", function () {
+        const statusDots = document.querySelectorAll(".status-dot"); // Chọn tất cả các nút trạng thái
+        const activeUsersCount = {{ active_users_count|default:0 }}; // Lấy giá trị từ context
+    
+        // Lặp qua tất cả các nút trạng thái và cập nhật màu sắc
+        statusDots.forEach(function (statusDot) {
+            if (activeUsersCount > 0) {
+                statusDot.style.backgroundColor = "green"; // Đèn xanh nếu có user active
+            } else {
+                statusDot.style.backgroundColor = "gray"; // Đèn xám nếu không có user active
+            }
+        });
+    });    
+
+    function updateClock() {
+        const now = new Date();
+        const hours = String(now.getHours()).padStart(2, '0');
+        const minutes = String(now.getMinutes()).padStart(2, '0');
+        const seconds = String(now.getSeconds()).padStart(2, '0');
+        const timeString = `${hours}:${minutes}:${seconds}`;
+        document.getElementById('clock').textContent = timeString;
+    }
+
+    // Cập nhật đồng hồ mỗi giây
+    setInterval(updateClock, 1000);
+
+    // Gọi hàm để hiển thị thời gian ngay khi tải trang
+    updateClock();
+</script>
+<!-- main script file  -->
+{% include 'includes/soft-ui-dashboard-tailwind.html' %}

@@ -1,0 +1,116 @@
+{% extends 'layouts/base.html' %}
+{% load static %}
+
+
+{% block content %}
+<div class="w-full px-6 py-6 mx-auto">
+    <div class="flex flex-wrap my-6 -mx-3">
+      <!-- card 1 -->
+
+      <div class="w-full max-w-full px-3 mt-0 mb-6 md:mb-0 md:w-1/2 md:flex-none lg:w-2/3 lg:flex-none user-status">
+        <div class="border-black/12.5 shadow-soft-xl relative flex min-w-0 flex-col break-words rounded-2xl border-0 border-solid bg-white bg-clip-border">
+          <div class="border-black/12.5 mb-0 rounded-t-2xl border-b-0 border-solid bg-white p-6 pb-0">
+            <div class="flex flex-wrap mt-0 -mx-3">
+              <div class="flex-none w-7/12 max-w-full px-3 mt-0 lg:w-1/2 lg:flex-none">
+                <h6>Employees Working</h6>
+                <p class="mb-0 leading-normal text-sm">
+                  <i class="fa fa-check text-cyan-500"></i>
+                  <span class="ml-1 font-semibold">{{ active_users_count }} Employees Working Now ({{ today }})</span>
+                </p>
+              </div>
+            </div>
+          </div>
+          <div class="flex-auto p-6 px-0 pb-2">
+            <div class="overflow-x-auto">
+                {% if working_employees %}
+                    <table class="items-center w-full mb-0 align-top border-gray-200 text-slate-500">
+                        <thead class="align-bottom">
+                        <tr>
+                            <th class="px-6 py-3 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b border-l border-r letter border-b-solid text-xxs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Name</th>
+                            <th class="px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b border-r letter border-b-solid text-xxs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Group</th>
+                            <th class="px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b border-r letter border-b-solid text-xxs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Checkin</th>
+                            <th class="px-6 py-3 font-bold tracking-normal text-center uppercase align-middle bg-transparent border-b border-r letter border-b-solid text-xxs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Status</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                            {% for employee in working_employees %}
+                                <tr>
+                                  <td class="p-2 align-middle bg-transparent border-b border-l border-r whitespace-nowrap font-semibold leading-tight text-base">
+                                    <button class="toggle-tasks-btn text-xs mr-2" data-target="#task-{{ forloop.counter }}">
+                                        <span class="arrow">&#9654;</span>
+                                    </button>
+                                    <span class="status-dot font-semibold leading-tight" style="width: 10px; height: 10px; border-radius: 50%; display: inline-block;"></span> 
+                                    {{ employee.name }}
+                                  </td>                                
+                                  <td class="p-2 align-middle bg-transparent border-b border-r whitespace-nowrap">
+                                      <span class="font-semibold leading-tight text-sm">{{ employee.group_name }}</span>
+                                  </td>
+                                  <td class="p-2 align-middle bg-transparent border-b border-r whitespace-nowrap">
+                                      <span class="font-semibold leading-tight text-sm">{{ employee.checkin_time }}</span>
+                                  </td>
+                                  <td class="p-2 leading-normal text-center align-middle bg-transparent border-b border-r text-sm whitespace-nowrap">
+                                      <span class="font-semibold leading-tight text-sm">{{ employee.is_check }} {{ employee.status }}</span>
+                                  </td>
+                                </tr>
+                                {% if employee.task_list %}
+                                <tr id="task-{{ forloop.counter }}" class="task-details-row hidden">
+                                  <td colspan="4" class="px-6 pb-2 pt-0 text-sm bg-gray-50 text-slate-700">                                
+                                    <strong>Doing Tasks:</strong>
+                                    <ul class="list-disc list-inside pl-4 text-sm">
+                                      {% for task in employee.task_list %}
+                                        <li>
+                                          🧹 {{ task.title }} — {{ task.status }} —
+                                          Start: {{ task.start }}
+                                          {% if task.end %} — End: {{ task.end }}{% endif %}
+                                          {% if task.duration %} — ⏱️ {{ task.duration }} minutes{% endif %}
+                                        </li>
+                                      {% endfor %}
+                                    </ul>
+                                  </td>
+                                </tr>
+                                {% endif %}
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                {% else %}
+                  <div class="flex-none w-7/12 max-w-full px-3 mt-0 lg:w-1/2 lg:flex-none">
+                    <h6 class="mb-0 leading-normal text-sm">No employees are working today.</h6>
+                  </div>
+                {% endif %}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    {% include 'includes/footer.html' %}
+</div>
+<style>
+  .hidden {
+    display: none;
+  }
+  .rotate {
+    transform: rotate(90deg);
+  }
+</style>
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    const toggles = document.querySelectorAll(".toggle-tasks-btn");
+
+    toggles.forEach(btn => {
+      btn.addEventListener("click", function () {
+        const targetId = this.getAttribute("data-target");
+        const row = document.querySelector(targetId);
+        const arrow = this.querySelector(".arrow");
+
+        if (row.classList.contains("hidden")) {
+          row.classList.remove("hidden");
+          arrow.classList.add("rotate");
+        } else {
+          row.classList.add("hidden");
+          arrow.classList.remove("rotate");
+        }
+      });
+    });
+  });
+</script>
+{% endblock content %}

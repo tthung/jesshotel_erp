@@ -1,0 +1,353 @@
+{% extends 'layouts/base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="w-full px-6 py-6 mx-auto">
+  <div class="flex flex-wrap my-6 -mx-3">
+    <div class="w-full max-w-full px-3 mt-0 mb-6 md:mb-0 md:flex-none lg:flex-none">
+      <div class="border-black/12.5 shadow-soft-xl relative flex min-w-0 flex-col break-words rounded-2xl border-0 border-solid bg-white bg-clip-border">
+        <div class="border-black/12.5 mb-0 rounded-t-2xl border-b-0 border-solid bg-white p-6 pb-0">
+          <div class="flex flex-wrap mt-0 -mx-3">
+            <div class="flex-none w-7/12 max-w-full px-3 mt-0 lg:w-1/2 lg:flex-none">
+              <h2 class="text-2xl font-semibold">{{ doc.number|default:doc.id }}</h2>
+              <div class="flex space-x-4">
+                <p>
+                  <strong>Fakturownia warehouse:</strong> {{ doc.warehouse.name }}<br>
+                  {% if doty_wh %}
+                  <strong>Linked Dotykačka warehouse:</strong> {{ doty_wh.name }} (ID: {{ doty_wh.warehouse_id }})
+                  {% else %}
+                  <strong style="color:#b30000">Not linked Dotykačka warehouse!</strong>
+                  {% endif %}
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex-auto p-6 px-0 pb-2">
+          <div class="overflow-x-auto bg-white shadow-md rounded-lg">
+            <form method="post">
+              {% csrf_token %}
+              <table class="items-center w-full mb-0 align-top border-gray-200 text-slate-500 border-collapse">
+                <thead class="align-bottom">
+                  <tr>
+                    <th class="border px-6 py-3 pl-2 font-bold text-left uppercase text-xs whitespace-nowrap text-slate-400 opacity-70">#</th>
+                    <th class="border px-6 py-3 pl-2 font-bold text-left uppercase text-xs whitespace-nowrap text-slate-400 opacity-70">Row</th>
+                    <th class="border px-6 py-3 pl-2 font-bold text-left uppercase text-xs whitespace-nowrap text-slate-400 opacity-70">Product (FK)</th>
+                    <th class="border px-6 py-3 pl-2 font-bold text-left uppercase text-xs whitespace-nowrap text-slate-400 opacity-70">Purchase Price Net (PKG)</th>
+                    <th class="border px-6 py-3 pl-2 font-bold text-left uppercase text-xs whitespace-nowrap text-slate-400 opacity-70">Purchase Price Gross (PKG)</th>
+                    <th class="border px-6 py-3 pl-2 font-bold text-left uppercase text-xs whitespace-nowrap text-slate-400 opacity-70">Quantity (FX)</th>
+                    <th class="border px-6 py-3 pl-2 font-bold text-left uppercase text-xs whitespace-nowrap text-slate-400 opacity-70">Unit (FX)</th>
+                    <th class="border px-6 py-3 pl-2 font-bold text-left uppercase text-xs whitespace-nowrap text-slate-400 opacity-70">VAT</th>
+                    <th class="border px-6 py-3 pl-2 font-bold text-left uppercase text-xs whitespace-nowrap text-slate-400 opacity-70">Quantity/Package</th>
+                    <th class="border px-6 py-3 pl-2 font-bold text-left uppercase text-xs whitespace-nowrap text-slate-400 opacity-70">Dotykačka product</th>
+                    <th class="border px-6 py-3 pl-2 font-bold text-left uppercase text-xs whitespace-nowrap text-slate-400 opacity-70">Quantity (DOTY)</th>
+                    <th class="border px-6 py-3 pl-2 font-bold text-left uppercase text-xs whitespace-nowrap text-slate-400 opacity-70">Price Net (DOTY)</th>
+                    <th class="border px-6 py-3 pl-2 font-bold text-left uppercase text-xs whitespace-nowrap text-slate-400 opacity-70">Price Gross (DOTY)</th>
+                    <th class="border px-6 py-3 pl-2 font-bold text-left uppercase text-xs whitespace-nowrap text-slate-400 opacity-70">Unit (DOTY)</th>
+                    <th class="border px-6 py-3 pl-2 font-bold text-left uppercase text-xs whitespace-nowrap text-slate-400 opacity-70">Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for row in rows %}
+                  <tr class="js-row cursor-pointer hover:bg-gray-100 border-collapse"
+                      data-act="{{ row.act.id }}"
+                      data-save-url="{% url 'api:fakturow_autosave_line' doc.id row.act.id %}"
+                      data-fx="{{ row.fx_qty|default_if_none:'0' }}"
+                      data-pnet="{{ row.pnet_pkg|default_if_none:'0' }}"
+                      data-pgross="{{ row.pgross_pkg|default_if_none:'0' }}">
+                    <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                      <div class="flex flex-col justify-center">
+                        <h6 class="mb-0 leading-normal text-sm">#{{ forloop.counter }}</h6>
+                      </div>
+                    </td>
+                    <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                      <div class="flex flex-col justify-center">
+                        <h6 class="mb-0 leading-normal text-sm">{{ row.act.row_no }}</h6>
+                      </div>
+                    </td>
+                    <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                      <div class="flex flex-col justify-center">
+                        <h6 class="mb-0 leading-normal text-sm">{{ row.act.product_name }}</h6>
+                      </div>
+                    </td>
+                    <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                      <div class="flex flex-col justify-center">
+                        <h6 class="mb-0 leading-normal text-sm">{{ row.pnet_pkg }}</h6>
+                      </div>
+                    </td>
+                    <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                      <div class="flex flex-col justify-center">
+                        <h6 class="mb-0 leading-normal text-sm">{{ row.pgross_pkg }}</h6>
+                      </div>
+                    </td>
+                    <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                      <div class="flex flex-col justify-center">
+                        <h6 class="mb-0 leading-normal text-sm">{{ row.act.quantity }}</h6>
+                      </div>
+                    </td>
+                    <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                      <div class="flex flex-col justify-center">
+                        <h6 class="mb-0 leading-normal text-sm">{{ row.act.quantity_unit }}</h6>
+                      </div>
+                    </td>
+                    <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                      <div class="flex flex-col justify-center">
+                        <h6 class="mb-0 leading-normal text-sm">{{ row.act.tax }}</h6>
+                      </div>
+                    </td>
+                    <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                      <div class="flex flex-col justify-center">
+                        <input type="number" step="0.000001" class="js-pkg w-28 border rounded p-1" name="pkg_{{ row.act.id }}" value="{{ row.pkg_value }}" {% if locked %}disabled{% endif %}>
+                        <input type="hidden" name="qty_{{ row.act.id }}" class="js-qty-hidden">
+                      </div>
+                    </td>
+                    <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                      <div class="flex flex-col justify-center">
+                        <select name="doty_{{ row.act.id }}" class="js-doty-select border border-gray-300 rounded p-1 text-sm w-full"
+                                data-initial-id="{{ row.pre_id }}"
+                                data-initial-text="{{ row.pre_text }}"
+                                data-placeholder="-- Select Doty product --"
+                                {% if locked %}disabled{% endif %}>
+                          <option value=""></option>
+                        </select>
+                      </div>
+                    </td>
+                    <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                      <div class="flex flex-col justify-center">
+                        <h6 class="js-out-qty-doty mb-0 leading-normal text-sm"></h6>
+                      </div>
+                    </td>
+                    <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                      <div class="flex flex-col justify-center">
+                        <h6 class="js-out-net-doty mb-0 leading-normal text-sm"></h6>
+                      </div>
+                    </td>
+                    <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                      <div class="flex flex-col justify-center">
+                        <h6 class="js-out-gross-doty mb-0 leading-normal text-sm"></h6>
+                      </div>
+                    </td>
+                    <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                      <div class="flex flex-col justify-center">
+                        <h6 class="js-out-unit-doty mb-0 leading-normal text-sm">{{ row.pre_unit }}</h6>
+                      </div>
+                    </td>
+                    <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                      <div class="flex flex-col justify-center">
+                        <h6 class="js-out-status mb-0 leading-normal text-sm">{% if row.sel %}{{ row.sel.status }}{% else %}-{% endif %}</h6>
+                      </div>
+                    </td>
+                  </tr>
+                  {% empty %}
+                  <tr>
+                    <td colspan="20" class="border border-gray-300 px-4 py-2 text-center text-gray-500">No products available</td>
+                  </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+
+              <div class="actions flex space-x-4 pt-2 pl-2">
+                <div class='p-1'>
+                  <button type="submit" name="submit_action" value="done" {% if not doty_wh or locked %}disabled{% endif %}
+                          class="inline-block w-30 px-6 py-3 font-bold text-center text-white uppercase align-middle transition-all bg-transparent border-0 rounded-lg cursor-pointer shadow-soft-md bg-x-25 bg-150 leading-pro text-xs ease-soft-in tracking-tight-soft bg-gradient-to-tl from-slate-600 to-cyan-400 hover:scale-102 hover:shadow-soft-xs active:opacity-85">
+                    Stockup
+                  </button>
+                </div>
+              </div>
+            </form>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+  {% include 'includes/footer.html' %}
+</div>
+
+<script>
+  (function () {
+    const cloudId = "{{ cloud_id|default:'' }}";
+    const ajaxSearchUrl = "{% url 'api:search_doty_products' %}";
+    const DOC_LOCKED = {{ locked|yesno:"true,false" }};
+  
+    function getCookie(name) {
+      const m = document.cookie.match('(^|;)\\s*' + name + '\\s*=\\s*([^;]+)');
+      return m ? m.pop() : '';
+    }
+    const CSRF = getCookie('csrftoken');
+  
+    const toNum = (x, d=0) => { const n = parseFloat(x); return isFinite(n) ? n : d; };
+    const fmt   = (n, d) => (isFinite(n) ? n : 0).toFixed(d);
+  
+    function recalcRow(tr) {
+      const fx = toNum(tr.dataset.fx, 0);
+      const pnetPkg = toNum(tr.dataset.pnet, 0);
+      const pgrossPkg = toNum(tr.dataset.pgross, 0);
+  
+      const pkgInput = tr.querySelector('.js-pkg');
+      const qtyHidden = tr.querySelector('.js-qty-hidden');
+      const outQty    = tr.querySelector('.js-out-qty-doty');
+      const outNet    = tr.querySelector('.js-out-net-doty');
+      const outGross  = tr.querySelector('.js-out-gross-doty');
+  
+      const pkg = toNum(pkgInput && pkgInput.value, 0);
+  
+      const qtyDoty   = pkg * fx;
+      const netDoty   = pkg > 0 ? (pnetPkg / pkg)   : 0;
+      const grossDoty = pkg > 0 ? (pgrossPkg / pkg) : 0;
+  
+      if (qtyHidden) qtyHidden.value      = fmt(qtyDoty, 6);
+      if (outQty)    outQty.textContent   = fmt(qtyDoty, 6);
+      if (outNet)    outNet.textContent   = fmt(netDoty, 4);
+      if (outGross)  outGross.textContent = fmt(grossDoty, 4);
+    }
+  
+    let debounceTimer = null;
+    function autosaveRow(tr, {sendNow=false} = {}) {
+      if (DOC_LOCKED) return;
+      const doSend = () => {
+        const url = tr.dataset.saveUrl;
+        const pkg = tr.querySelector('.js-pkg')?.value || '';
+        const dotyId = tr.querySelector('.js-doty-select')?.value || '';
+  
+        fetch(url, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': CSRF,
+            'X-Requested-With': 'XMLHttpRequest',
+          },
+          body: JSON.stringify({ pkg, doty_id: dotyId }),
+        })
+        .then(r => r.json())
+        .then(data => {
+          if (!data || !data.ok) return;
+  
+          const outQty   = tr.querySelector('.js-out-qty-doty');
+          const outNet   = tr.querySelector('.js-out-net-doty');
+          const outGross = tr.querySelector('.js-out-gross-doty');
+          const unitCell = tr.querySelector('.js-out-unit-doty');
+          const statusEl = tr.querySelector('.js-out-status');
+  
+          if (outQty)   outQty.textContent   = data.qty_doty || '';
+          if (outNet)   outNet.textContent   = data.price_net_doty || '';
+          if (outGross) outGross.textContent = data.price_gross_doty || '';
+          if (unitCell && data.unit) unitCell.textContent = data.unit;
+          if (statusEl) statusEl.textContent = data.status || '-';
+  
+          tr.classList.add('ring-1','ring-green-400');
+          setTimeout(() => tr.classList.remove('ring-1','ring-green-400'), 400);
+          if (data.ok) {
+            Swal.fire({
+              toast: true,
+              position: 'top-end',
+              icon: 'success',
+              title: `Successfully updated line`,
+              showConfirmButton: false,
+              timer: 1200
+            });
+          }
+        })
+        .catch((error) => {
+          tr.classList.add('ring-1','ring-red-400');
+          setTimeout(() => tr.classList.remove('ring-1','ring-red-400'), 800);
+          console.error(error);
+          Swal.fire({
+            toast: true,
+            position: 'top-end',
+            icon: 'error',
+            title: 'Error! ' + error.message,
+            showConfirmButton: false,
+            timer: 1400
+          });
+        });
+      };
+  
+      if (sendNow) return doSend();
+      clearTimeout(debounceTimer);
+      debounceTimer = setTimeout(doSend, 400);
+    }
+  
+    const form = document.querySelector('form');
+    if (form) {
+      form.addEventListener('keydown', e => {
+        if (e.key === 'Enter') {
+          const opened = document.querySelector('.select2-container--open');
+          if (!opened) e.preventDefault();
+        }
+      });
+    }
+  
+    // Khởi tạo select2
+    if (cloudId) {
+      document.querySelectorAll('.js-doty-select').forEach(function (el) {
+        const initId = el.dataset.initialId;
+        const initText = el.dataset.initialText;
+        if (initId && initText) el.add(new Option(initText, initId, true, true));
+        else if (!el.querySelector('option[value=""]')) el.add(new Option('', '', false, false));
+  
+        $(el).select2({
+          width: '100%',
+          placeholder: el.dataset.placeholder || '-- Select Doty product --',
+          allowClear: true,
+          minimumInputLength: 2,
+          ajax: {
+            url: ajaxSearchUrl,
+            dataType: 'json',
+            delay: 250,
+            cache: true,
+            data: params => ({ term: params.term || '', page: params.page || 1, cloud_id: cloudId }),
+            processResults: (data, params) => ({
+              results: (data.results || []).map(r => ({ id: r.id, text: r.text, unit: r.unit || '' })),
+              pagination: { more: data.pagination && data.pagination.more }
+            })
+          }
+        })
+        .on('select2:select', function (e) {
+          const unit = (e.params && e.params.data && e.params.data.unit) || '';
+          const tr = el.closest('tr');
+          const unitCell = tr.querySelector('.js-out-unit-doty');
+          if (unitCell) unitCell.textContent = unit;
+  
+          recalcRow(tr);
+          autosaveRow(tr, {sendNow:true});
+        })
+        .on('select2:clear', function () {
+          const tr = el.closest('tr');
+          recalcRow(tr);
+          autosaveRow(tr, {sendNow:true});
+        });
+      });
+    } else {
+      document.querySelectorAll('.js-doty-select').forEach(el => el.disabled = true);
+    }
+  
+    // Bind pkg input + AUTOFILL/AUTOSAVE KHI TẢI TRANG (nếu đã có gợi ý sẵn)
+    document.querySelectorAll('tr.js-row').forEach(function (tr) {
+      const pkgInput = tr.querySelector('.js-pkg');
+      if (pkgInput) {
+        pkgInput.addEventListener('input', function () {
+          recalcRow(tr);
+          autosaveRow(tr);
+        });
+        pkgInput.addEventListener('blur', function () {
+          recalcRow(tr);
+          autosaveRow(tr, {sendNow:true});
+        });
+      }
+  
+      // Tính lần đầu
+      recalcRow(tr);
+  
+      // 🔴 Nếu đã có gợi ý sẵn (alias/link) & pkg > 0 → tự autosave ngay
+      const sel = tr.querySelector('.js-doty-select');
+      const hasDoty = sel && sel.value && sel.value !== '';
+      const pkgVal = toNum(pkgInput && pkgInput.value, 0);
+      if (!DOC_LOCKED && hasDoty && pkgVal > 0) {
+        autosaveRow(tr, {sendNow:true});
+      }
+    });
+  })();
+</script>  
+{% endblock content %}

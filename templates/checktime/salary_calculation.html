@@ -1,0 +1,143 @@
+{% extends 'base/base.html' %}
+{% load static %}
+{% load render_table from django_tables2 %}
+
+{% block title %}Salary Calculation{% endblock title %}
+
+{% block breadcrumb %}
+    <div>
+        <h1><i class="fa fa-calculator"></i> Salary Calculation</h1>
+    </div>
+    <ul class="app-breadcrumb breadcrumb">
+        <li class="breadcrumb-item"><i class="fa fa-home fa-lg"></i></li>
+        <li class="breadcrumb-item"><a>Salary Calculation</a></li>
+    </ul>
+{% endblock breadcrumb %}
+
+{% block content %}
+<h2 class="text-center">Salary Calculation</h2>
+
+<!-- Form chọn tháng/năm -->
+<form method="get">
+    <label for="month">Month:</label>
+    <select name="month" id="month" onchange="this.form.submit()">
+        {% for m in month_range %}
+            <option value="{{ m }}" {% if m == current_month %}selected{% endif %}>{{ m }}</option>
+        {% endfor %}
+    </select>
+
+    <label for="year">Year:</label>
+    <select name="year" id="year" onchange="this.form.submit()">
+        {% for y in year_range %}
+            <option value="{{ y }}" {% if y == current_year %}selected{% endif %}>{{ y }}</option>
+        {% endfor %}
+    </select>
+
+    <label>Select Group:</label>
+    <select name="group_id" onchange="this.form.submit()">
+        <option value="">Select Group</option>
+        {% for group in groups %}
+            <option value="{{ group.id }}" {% if group.id|stringformat:"s" == request.GET.group_id %}selected{% endif %}>
+                {{ group.name }}
+            </option>
+        {% endfor %}
+    </select>
+</form>
+
+<!-- Bảng hiển thị lương -->
+<table class="table table-bordered">
+    <thead>
+        <tr>
+            <th>#</th>
+            <th>Employee Name</th>
+            <th>Salary Type</th>
+            <th>Base Salary</th>
+            <th>Total Working Days</th>
+            <th>Total Working Hours</th>
+            <th>Benefits</th>
+            <th>Salary Transfer</th>
+            <th>Salary Cash</th>
+            <th>Total Salary</th>
+            <th>Action</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for item in salary_data %}
+        <tr>
+            <td>{{ forloop.counter }}</td>
+            <td>{{ item.employee.user.name }}</td>
+            <td>
+                <select class="salary-type" data-employee-id="{{ item.employee.id }}">
+                    <option value="hour" {% if item.salary_type == "hour" %}selected{% endif %}>Hours</option>
+                    <option value="day" {% if item.salary_type == "day" %}selected{% endif %}>Days</option>
+                    <option value="month" {% if item.salary_type == "month" %}selected{% endif %}>Months</option>
+                </select>
+            </td>
+            <td><input type="number" class="base-salary" data-employee-id="{{ item.employee.id }}" value="{{ item.base_salary|floatformat:2 }}"></td>
+            <td>{{ item.total_working_days }}</td>
+            <td>{{ item.work_hours|floatformat:2 }}</td>
+            <td><input type="number" class="bonus-penalty" data-employee-id="{{ item.employee.id }}" value="{{ item.bonus_or_penalty|floatformat:2 }}"></td>
+            <td><input type="number" class="salary-transfer" data-employee-id="{{ item.employee.id }}" value="{{ item.salary_transfer|floatformat:2 }}"></td>
+            <td><strong class="salary-cash" data-employee-id="{{ item.employee.id }}">{{ item.salary_cash|floatformat:2 }}</strong></td>
+            <td><strong class="total-salary" data-employee-id="{{ item.employee.id }}">{{ item.total_salary|floatformat:2 }}</strong></td>
+            <td><button class="update-salary" data-employee-id="{{ item.employee.id }}">Update</button></td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+{% endblock content %}
+
+{% block extrascripts %}
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        document.querySelectorAll(".update-salary").forEach(button => {
+            button.addEventListener("click", function() {
+                let employeeId = this.getAttribute("data-employee-id");
+                let salaryType = document.querySelector(`.salary-type[data-employee-id='${employeeId}']`).value;
+                let baseSalary = document.querySelector(`.base-salary[data-employee-id='${employeeId}']`).value;
+                let bonusPenalty = document.querySelector(`.bonus-penalty[data-employee-id='${employeeId}']`).value;
+                let salaryTransfer = document.querySelector(`.salary-transfer[data-employee-id='${employeeId}']`).value;
+                let salaryCash = document.querySelector(`.salary-cash[data-employee-id='${employeeId}']`).value;
+    
+                fetch(`{% url 'checktime:update_salary' %}`, {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "X-CSRFToken": getCookie("csrftoken")
+                    },
+                    body: JSON.stringify({
+                        employee_id: employeeId,
+                        salary_type: salaryType,
+                        base_salary: baseSalary,
+                        bonus_or_penalty: bonusPenalty,
+                        salary_transfer: salaryTransfer,
+                        salary_cash: salaryCash
+                    })
+                })
+                .then(response => response.json())
+                .then(data => {
+                    alert(data.message || "Lỗi: " + data.error);
+                    location.reload();
+                });
+            });
+        });
+    });    
+    
+    // Hàm lấy CSRF token
+    function getCookie(name) {
+        let cookieValue = null;
+        if (document.cookie && document.cookie !== "") {
+            let cookies = document.cookie.split(";");
+            for (let i = 0; i < cookies.length; i++) {
+                let cookie = cookies[i].trim();
+                if (cookie.substring(0, name.length + 1) === (name + "=")) {
+                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                    break;
+                }
+            }
+        }
+        return cookieValue;
+    }
+</script>
+{% endblock extrascripts %}

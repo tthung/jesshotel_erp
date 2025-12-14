@@ -1,0 +1,153 @@
+{% extends 'base/base.html' %}
+{% load static %}
+{% load render_table from django_tables2 %}
+
+{% block title %}Employee{% endblock title %}
+
+{% block breadcrumb %}
+    <div>
+        <h1><i class="fa fa-user"></i> Employee</h1>
+        <p>Employees List</p>
+    </div>
+    <ul class="app-breadcrumb breadcrumb">
+        <li class="breadcrumb-item"><i class="fa fa-home fa-lg"></i></li>
+        <li class="breadcrumb-item"><a>Employee</a></li>
+    </ul>
+{% endblock breadcrumb %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-12">
+        <div class="tile">
+            <div class="tile-body">
+                <button class="btn btn-primary mb-3" data-bs-toggle="modal" data-bs-target="#addEmployeeModal">Add Employee</button>
+                <div class="table-responsive">
+                    <div id="sampleTable_wrapper" class="dataTables_wrapper container-fluid dt-bootstrap4 no-footer">
+                        <div class="row">
+                            <div class="col-sm-12">
+                                {% render_table table %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Add Employee Modal -->
+<div class="modal fade" id="addEmployeeModal" tabindex="-1" aria-labelledby="addEmployeeModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="addEmployeeModalLabel">Add Employee</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form id="addEmployeeForm" method="POST" action="{% url 'ssoegw:add_employee_register' %}">
+                    {% csrf_token %}
+                    {{ form.as_p }}
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                <button type="submit" class="btn btn-primary" form="addEmployeeForm">Save</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Edit Employee Modal -->
+<div class="modal fade" id="editEmployeeModal" tabindex="-1" aria-labelledby="editEmployeeModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="editEmployeeModalLabel">Edit Employee</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div id="editEmployeeFormContainer">
+                    <form id="editEmployeeForm" method="POST" action="">
+                        {% csrf_token %}
+                        {{ form.as_p }}
+                    </form>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                <button type="submit" class="btn btn-primary" form="editEmployeeForm">Save</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock content %}
+
+{% block extrascripts %}
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script type="text/javascript" src="{% static 'js/plugins/jquery.dataTables.min.js' %}"></script>
+    <script type="text/javascript" src="{% static 'js/plugins/dataTables.bootstrap.min.js' %}"></script>
+    <script type="text/javascript">
+
+        $('#addEmployeeForm').on('submit', function(event) {
+            event.preventDefault();
+            $.ajax({
+                url: $(this).attr('action'),
+                method: $(this).attr('method'),
+                data: $(this).serialize(),
+                success: function(response) {
+                    if (response.success) {
+                        location.reload();
+                    } else {
+                        // Handle errors
+                        let errorsHtml = '<div class="alert alert-danger"><ul>';
+                        for (let field in response.errors) {
+                            for (let error of response.errors[field]) {
+                                errorsHtml += `<li>${error}</li>`;
+                            }
+                        }
+                        errorsHtml += '</ul></div>';
+                        $('#addEmployeeModal .modal-body').prepend(errorsHtml);
+                    }
+                }
+            });
+        });
+
+        $(document).on('click', '.edit-button', function() {
+            const url = $(this).data('url');
+            $.ajax({
+                url: url,
+                method: 'GET',
+                success: function(data) {
+                    $('#editEmployeeForm').html(data.form);
+                    $('#editEmployeeForm').prepend('<input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf_token }}">');
+                    $('#editEmployeeForm').attr('action', url);
+                    $('#editEmployeeModal').modal('show');
+                }
+            });
+        });
+
+        $(document).on('submit', '#editEmployeeForm', function(event) {
+            event.preventDefault();
+            $.ajax({
+                url: $(this).attr('action'),
+                method: 'POST',
+                data: $(this).serialize(),
+                success: function(response) {
+                    if (response.success) {
+                        location.reload();
+                    } else {
+                        // Handle errors
+                        let errorsHtml = '<div class="alert alert-danger"><ul>';
+                        for (let field in response.errors) {
+                            for (let error of response.errors[field]) {
+                                errorsHtml += `<li>${error}</li>`;
+                            }
+                        }
+                        errorsHtml += '</ul></div>';
+                        $('#editEmployeeModal .modal-body').prepend(errorsHtml);
+                    }
+                }
+            });
+        });
+    </script>
+{% endblock extrascripts %}

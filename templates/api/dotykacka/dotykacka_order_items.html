@@ -1,0 +1,416 @@
+{% extends 'layouts/base.html' %}
+{% load static %}
+
+{% block content %}
+
+<div class="w-full px-6 py-6 mx-auto">
+    <!-- cards row 4 -->
+    <div class="flex flex-wrap my-6 -mx-3">
+        <!-- card 1 -->
+        <div class="w-full max-w-full px-3 mt-0 mb-6 md:mb-0 md:flex-none lg:flex-none">
+            <div class="border-black/12.5 shadow-soft-xl relative flex min-w-0 flex-col break-words rounded-2xl border-0 border-solid bg-white bg-clip-border">
+                <div class="border-black/12.5 mb-0 rounded-t-2xl border-b-0 border-solid bg-white p-6 pb-0">
+                    <div class="flex flex-wrap mt-0 -mx-3">
+                        <div class="flex-none w-7/12 max-w-full px-3 mt-0 lg:w-1/2 lg:flex-none">
+                            <h2 class="text-2xl font-semibold">Order Items List</h2>
+                            <div class="flex space-x-4">
+                                <div>
+                                    <form method="GET" action="" class="flex space-x-4">
+                                        <div class="px-1">
+                                            <input type="text" name="search" placeholder="Search by ID or Name" value="{{ search_query }}" class="border px-4 py-2 rounded">
+                                        </div>
+                                        <div class="w-30 px-1">
+                                            <button type="submit" class="inline-block w-full px-6 py-3 font-bold text-center text-white uppercase align-middle transition-all bg-transparent border-0 rounded-lg cursor-pointer shadow-soft-md bg-x-25 bg-150 leading-pro text-xs ease-soft-in tracking-tight-soft bg-gradient-to-tl from-slate-600 to-cyan-400 hover:scale-102 hover:shadow-soft-xs active:opacity-85">Search</button>
+                                        </div>
+                                    </form>
+                                </div>
+                            </div>
+                            <div class="flex space-x-4 p-2">
+                                <div class="">
+                                    <form method="get" class="">
+                                        <label for="from_date">From:</label>
+                                        <input type="date" name="from_date" id="from_date" value="{{ from_date }}" class="border px-4 py-2 rounded">
+                                        <label for="to_date">To:</label>
+                                        <input type="date" name="to_date" id="to_date" value="{{ to_date }}" class="border px-4 py-2 rounded">
+                                        <button type="button" id="btn-update-dotykacka-order-items-by-date" class="inline-block w-30 px-6 py-3 font-bold text-center text-white uppercase align-middle transition-all bg-transparent border-0 rounded-lg cursor-pointer shadow-soft-md bg-x-25 bg-150 leading-pro text-xs ease-soft-in tracking-tight-soft bg-gradient-to-tl from-green-600 to-cyan-400 hover:scale-102 hover:shadow-soft-xs active:opacity-85">Update</button>
+                                        <span id="order-item-update-status" class="ml-3 text-sm text-blue-500"></span>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="flex-auto p-6 px-0 pb-2">
+                    <div class="overflow-x-auto bg-white shadow-md rounded-lg">
+                        <table class="items-center w-full mb-0 align-top border-gray-200 text-slate-500 border-collapse">
+                            <thead class="align-bottom">
+                                <tr>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Order Item ID</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Branch ID</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Cloud ID</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Category ID</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Course ID</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Customer ID</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">EET Subject ID</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Employee ID</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Product ID</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Product Name</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Related Order Item ID</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Seller ID</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Alternative Name</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Billed Unit Price With VAT</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Billed Unit Price Without VAT</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Canceled Date</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Completed</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Created</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Currency</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Discount Percent</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Discount Permitted</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Ean</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Flags</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Note</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">On Sale</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Packaging</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Parked</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Points</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Preparation Duration</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Quantity</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Stock Deduct</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Subtitle</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Tags</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Total Price With VAT</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Total Price Without VAT</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Unit</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Unit Price With VAT</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Unit Price Without VAT</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Unit Purchase Price</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Updated</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">VAT</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Version Date</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Order Item Customizations</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for order_item in order_items %}
+                                <tr class="cursor-pointer hover:bg-gray-100 border-collapse">
+                                    <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                        <div class="flex flex-col justify-center">
+                                            <p class="mb-0 text-sm font-semibold leading-normal">{{ order_item.id }}</p>
+                                        </div>
+                                    </td>
+                                    <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                        <div class="flex flex-col justify-center">
+                                            <p class="mb-0 text-sm font-semibold leading-normal">{{ order_item.branch_id }}</p>
+                                        </div>
+                                    </td>
+                                    <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                        <div class="flex flex-col justify-center">
+                                            <p class="mb-0 text-sm font-semibold leading-normal">{{ order_item.cloud_id }}</p>
+                                        </div>
+                                    </td>
+                                    <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                        <div class="flex flex-col justify-center">
+                                            <p class="mb-0 text-sm font-semibold leading-normal">{{ order_item.category_id }}</p>
+                                        </div>
+                                    </td>
+                                    <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                        <div class="flex flex-col justify-center">
+                                            <p class="mb-0 text-sm font-semibold leading-normal">{{ order_item.course_id }}</p>
+                                        </div>
+                                    </td>
+                                    <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                        <div class="flex flex-col justify-center">
+                                            <p class="mb-0 text-sm font-semibold leading-normal">{{ order_item.customer_id }}</p>
+                                        </div>
+                                    </td>
+                                    <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                        <div class="flex flex-col justify-center">
+                                            <p class="mb-0 text-sm font-semibold leading-normal">{{ order_item.eet_subject_id }}</p>
+                                        </div>
+                                    </td>
+                                    <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                        <div class="flex flex-col justify-center">
+                                            <p class="mb-0 text-sm font-semibold leading-normal">{{ order_item.employee_id }}</p>
+                                        </div>
+                                    </td>
+                                    <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                        <div class="flex flex-col justify-center">
+                                            <p class="mb-0 text-sm font-semibold leading-normal">{{ order_item.product_id }}</p>
+                                        </div>
+                                    </td>
+                                    <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                        <div class="flex flex-col justify-center">
+                                            <p class="mb-0 text-sm font-semibold leading-normal">{{ order_item.name }}</p>
+                                        </div>
+                                    </td>
+                                    <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                        <div class="flex flex-col justify-center">
+                                            <p class="mb-0 text-sm font-semibold leading-normal">{{ order_item.related_order_item_id }}</p>
+                                        </div>
+                                    </td>
+                                    <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                        <div class="flex flex-col justify-center">
+                                            <p class="mb-0 text-sm font-semibold leading-normal">{{ order_item.seller_id }}</p>
+                                        </div>
+                                    </td>
+                                    <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                        <div class="flex flex-col justify-center">
+                                            <p class="mb-0 text-sm font-semibold leading-normal">{{ order_item.alternative_name }}</p>
+                                        </div>
+                                    </td>
+                                    <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                        <div class="flex flex-col justify-center">
+                                            <p class="mb-0 text-sm font-semibold leading-normal">{{ order_item.billed_unit_price_with_vat }}</p>
+                                        </div>
+                                    </td>
+                                    <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                        <div class="flex flex-col justify-center">
+                                            <p class="mb-0 text-sm font-semibold leading-normal">{{ order_item.billed_unit_price_without_vat }}</p>
+                                        </div>
+                                    </td>
+                                    <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                        <div class="flex flex-col justify-center">
+                                            <p class="mb-0 text-sm font-semibold leading-normal">{{ order_item.canceled_date|date:"d/m/Y H:i:s" }}</p>
+                                        </div>
+                                    </td>
+                                    <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                        <div class="flex flex-col justify-center">
+                                            <p class="mb-0 text-sm font-semibold leading-normal">{{ order_item.completed|date:"d/m/Y H:i:s" }}</p>
+                                        </div>
+                                    </td>
+                                    <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                        <div class="flex flex-col justify-center">
+                                            <p class="mb-0 text-sm font-semibold leading-normal">{{ order_item.created|date:"d/m/Y H:i:s" }}</p>
+                                        </div>
+                                    </td>
+                                    <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                        <div class="flex flex-col justify-center">
+                                            <p class="mb-0 text-sm font-semibold leading-normal">{{ order_item.currency }}</p>
+                                        </div>
+                                    </td>
+                                    <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                        <div class="flex flex-col justify-center">
+                                            <p class="mb-0 text-sm font-semibold leading-normal">{{ order_item.discount_percent }}</p>
+                                        </div>
+                                    </td>
+                                    <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                        <div class="flex flex-col justify-center">
+                                            <p class="mb-0 text-sm font-semibold leading-normal">{{ order_item.discount_permitted }}</p>
+                                        </div>
+                                    </td>
+                                    <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                        <div class="flex flex-col justify-center">
+                                            <p class="mb-0 text-sm font-semibold leading-normal">{{ order_item.ean }}</p>
+                                        </div>
+                                    </td>
+                                    <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                        <div class="flex flex-col justify-center">
+                                            <p class="mb-0 text-sm font-semibold leading-normal">{{ order_item.flags }}</p>
+                                        </div>
+                                    </td>
+                                    <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                        <div class="flex flex-col justify-center">
+                                            <p class="mb-0 text-sm font-semibold leading-normal">{{ order_item.note }}</p>
+                                        </div>
+                                    </td>
+                                    <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                        <div class="flex flex-col justify-center">
+                                            <p class="mb-0 text-sm font-semibold leading-normal">{{ order_item.on_sale }}</p>
+                                        </div>
+                                    </td>
+                                    <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                        <div class="flex flex-col justify-center">
+                                            <p class="mb-0 text-sm font-semibold leading-normal">{{ order_item.packaging }}</p>
+                                        </div>
+                                    </td>
+                                    <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                        <div class="flex flex-col justify-center">
+                                            <p class="mb-0 text-sm font-semibold leading-normal">{{ order_item.parked }}</p>
+                                        </div>
+                                    </td>
+                                    <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                        <div class="flex flex-col justify-center">
+                                            <p class="mb-0 text-sm font-semibold leading-normal">{{ order_item.points }}</p>
+                                        </div>
+                                    </td>
+                                    <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                        <div class="flex flex-col justify-center">
+                                            <p class="mb-0 text-sm font-semibold leading-normal">{{ order_item.preparation_duration }}</p>
+                                        </div>
+                                    </td>
+                                    <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                        <div class="flex flex-col justify-center">
+                                            <p class="mb-0 text-sm font-semibold leading-normal">{{ order_item.quantity }}</p>
+                                        </div>
+                                    </td>
+                                    <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                        <div class="flex flex-col justify-center">
+                                            <p class="mb-0 text-sm font-semibold leading-normal">{{ order_item.stock_deduct }}</p>
+                                        </div>
+                                    </td>
+                                    <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                        <div class="flex flex-col justify-center">
+                                            <p class="mb-0 text-sm font-semibold leading-normal">{{ order_item.subtitle }}</p>
+                                        </div>
+                                    </td>
+                                    <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                        <div class="flex flex-col justify-center">
+                                            <p class="mb-0 text-sm font-semibold leading-normal">{{ order_item.tags }}</p>
+                                        </div>
+                                    </td>
+                                    <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                        <div class="flex flex-col justify-center">
+                                            <p class="mb-0 text-sm font-semibold leading-normal">{{ order_item.total_price_with_vat }}</p>
+                                        </div>
+                                    </td>
+                                    <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                        <div class="flex flex-col justify-center">
+                                            <p class="mb-0 text-sm font-semibold leading-normal">{{ order_item.total_price_without_vat }}</p>
+                                        </div>
+                                    </td>
+                                    <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                        <div class="flex flex-col justify-center">
+                                            <p class="mb-0 text-sm font-semibold leading-normal">{{ order_item.unit }}</p>
+                                        </div>
+                                    </td>
+                                    <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                        <div class="flex flex-col justify-center">
+                                            <p class="mb-0 text-sm font-semibold leading-normal">{{ order_item.unit_price_with_vat }}</p>
+                                        </div>
+                                    </td>
+                                    <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                        <div class="flex flex-col justify-center">
+                                            <p class="mb-0 text-sm font-semibold leading-normal">{{ order_item.unit_price_without_vat }}</p>
+                                        </div>
+                                    </td>
+                                    <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                        <div class="flex flex-col justify-center">
+                                            <p class="mb-0 text-sm font-semibold leading-normal">{{ order_item.unit_purchase_price }}</p>
+                                        </div>
+                                    </td>
+                                    <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                        <div class="flex flex-col justify-center">
+                                            <p class="mb-0 text-sm font-semibold leading-normal">{{ order_item.updated|date:"d/m/Y H:i:s" }}</p>
+                                        </div>
+                                    </td>
+                                    <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                        <div class="flex flex-col justify-center">
+                                            <p class="mb-0 text-sm font-semibold leading-normal">{{ order_item.vat }}</p>
+                                        </div>
+                                    </td>
+                                    <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                        <div class="flex flex-col justify-center">
+                                            <p class="mb-0 text-sm font-semibold leading-normal">{{ order_item.version_date|date:"d/m/Y H:i:s" }}</p>
+                                        </div>
+                                    </td>
+                                    <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                        <div class="flex flex-col justify-center">
+                                            <p class="mb-0 text-sm font-semibold leading-normal">{{ order_item.order_item_customizations }}</p>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="11" class="text-center py-4">No products found.</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                        <!-- Phân trang -->
+                        <div class="mt-4">
+                            {% if order_items.has_previous %}
+                                <a href="?page=1&search={{ search_query }}" class="px-3 py-1 border">First</a>
+                                <a href="?page={{ order_items.previous_page_number }}&search={{ search_query }}" class="px-3 py-1 border">Previous</a>
+                            {% endif %}
+                
+                            <span class="px-3 py-1 border">Page {{ order_items.number }} / {{ order_items.paginator.num_pages }}</span>
+                
+                            {% if order_items.has_next %}
+                                <a href="?page={{ order_items.next_page_number }}&search={{ search_query }}" class="px-3 py-1 border">Next</a>
+                                <a href="?page={{ order_items.paginator.num_pages }}&search={{ search_query }}" class="px-3 py-1 border">Last</a>
+                            {% endif %}
+                        </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% include 'includes/footer.html' %}
+    <!-- Modal Edit Event -->
+    <div id="loadingModal" class="fixed inset-0 hidden flex items-center justify-center bg-white bg-opacity-50 z-50">
+        <div class="border-black/12.5 shadow-soft-xl relative flex min-w-0 flex-col break-words rounded-2xl border-0 border-solid bg-white bg-clip-border p-6">
+            <div class="flex flex-row items-center space-x-4">
+                <!-- Spinner -->
+                <div class="w-12 h-12 rounded-full border-4 border-solid border-green-500 border-t-transparent animate-spin"></div>
+                <!-- Text -->
+                <span class="text-lg font-semibold text-gray-700 px-4">Updating Dotykacka Order Items: </span>
+                <span id="pageStatus" class="text-lg font-bold text-green-700"></span>
+            </div>
+        </div>
+    </div>
+    <!-- End Pop-up View for Edit -->    
+</div>
+<script>
+    document.getElementById('btn-update-dotykacka-order-items-by-date').onclick = function() {
+        const fromDate = document.getElementById('from_date').value;
+        const toDate = document.getElementById('to_date').value;
+        if (!fromDate || !toDate) {
+            Swal.fire({
+                title: "Error!",
+                text: "Please select both dates!",
+                icon: "error",
+                customClass: {
+                    confirmButton: 'bg-red-500 text-white px-4 py-2 rounded shadow hover:bg-red-600'
+                },
+                buttonsStyling: false
+            });
+            return;
+        }
+
+        document.getElementById('loadingModal').classList.remove('hidden');
+
+        let currentPage = 1;
+        document.getElementById("pageStatus").textContent = `${currentPage}`;
+        let interval = setInterval(function() {
+            currentPage++;
+            document.getElementById("pageStatus").textContent = `${currentPage}`;
+        }, 300); // 0.3s tăng 1 số, có thể chỉnh chậm hơn
+    
+        fetch(`{% url 'api:update_dotykacka_order_items_by_date' %}?from_date=${fromDate}&to_date=${toDate}`)
+            .then(response => {
+                clearInterval(interval);
+                if (!response.ok) throw new Error(`HTTP error! Status: ${response.status}`);
+                return response.json();
+            })
+            .then(data => {
+                document.getElementById("pageStatus").textContent = "Done";
+                setTimeout(() => {
+                    document.getElementById("loadingModal").classList.add("hidden");
+                    Swal.fire({
+                        title: "Success!",
+                        text: data.message,
+                        icon: "success",
+                        customClass: {
+                        confirmButton: 'bg-teal-500 text-white px-4 py-2 rounded shadow hover:bg-teal-600'
+                        },
+                        buttonsStyling: false
+                    }).then(() => location.reload());
+                })
+            })
+            .catch(err => {
+                clearInterval(interval);
+                document.getElementById("loadingModal").classList.add("hidden");
+                Swal.fire({
+                    title: "Error!",
+                    text: "Error: " + err,
+                    icon: "error",
+                    customClass: {
+                        confirmButton: 'bg-red-500 text-white px-4 py-2 rounded shadow hover:bg-red-600'
+                    },
+                    buttonsStyling: false
+                }).then(() => location.reload());
+            });
+    };
+</script>
+{% endblock content %}

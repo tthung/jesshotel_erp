@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <title>PR #{{ pr.id }}</title>
+  <style>
+    body { font-family: DejaVu Sans, Arial, sans-serif; font-size: 12px; }
+    h1, h2, h3 { margin: 0; }
+    .header { display: flex; justify-content: space-between; margin-bottom: 10px; }
+    .meta { margin: 8px 0 16px; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { border: 1px solid #999; padding: 6px 8px; vertical-align: top; }
+    th { background: #f2f2f2; }
+    .right { text-align: right; }
+    .center { text-align: center; }
+    .totals { margin-top: 10px; width: 100%; }
+    .totals td { border: none; }
+    .signature { margin-top: 40px; display: flex; justify-content: space-between; }
+    .signature .box { width: 45%; text-align: center; }
+    .muted { color: #666; }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div>
+      <h2>Phiếu đặt hàng / Purchase Request (PR)</h2>
+      <div class="muted">Số / Number: #{{ pr.id }}</div>
+    </div>
+    <div class="right">
+      <div>Ngày yêu cầu / Request Date: <b>{{ pr.request_date|date:"d/m/Y" }}</b></div>
+      <div>Ngày xuất / Export Date: {{ today|date:"d/m/Y H:i" }}</div>
+    </div>
+  </div>
+
+  <div class="meta">
+    <div><b>Nhà cung cấp / Supplier:</b> {{ pr.supplier.name }}</div>
+    <div><b>Kho dự kiến / Target Warehouse:</b> {{ pr.target_warehouse }}</div>
+    <div><b>Người tạo / Created By:</b> {{ pr.created_by.name|default:pr.created_by.username }}</div>
+    <div><b>Người duyệt / Approved By:</b> {{ pr.approved_by.name|default:pr.approved_by.username }}</div>
+    {% if pr.note %}<div><b>Ghi chú / Note:</b> {{ pr.note }}</div>{% endif %}
+    <div><b>Trạng thái / Status:</b> {{ pr.get_status_display }}</div>
+  </div>
+
+  <table>
+    <thead>
+      <tr>
+        <th class="center" style="width:28px;">#</th>
+        <th>Sản phẩm / Product</th>
+        <th class="center" style="width:60px;">ĐVT / Unit</th>
+        <th class="right" style="width:70px;">SL / Quantity</th>
+        <th class="right" style="width:90px;">Đơn giá NET / Unit Price (NET)</th>
+        <th class="right" style="width:50px;">VAT%</th>
+        <th class="right" style="width:90px;">Thành tiền NET / Total (NET)</th>
+        <th class="right" style="width:90px;">Tiền VAT / VAT Amount</th>
+        <th class="right" style="width:90px;">Thành tiền GROSS / Total (GROSS)</th>
+        <th>Ghi chú / Note</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for r in rows %}
+      <tr>
+        <td class="center">{{ r.stt }}</td>
+        <td>
+          {% if r.product_code %}[{{ r.product_code }}]{% endif %} {{ r.product_name }}
+        </td>
+        <td class="center">{{ r.unit }}</td>
+        <td class="right">{{ r.quantity|floatformat:-2 }}</td>
+        <td class="right">{{ r.unit_net|floatformat:2 }}</td>
+        <td class="right">{{ r.vat_pct|floatformat:-2 }}</td>
+        <td class="right">{{ r.line_net|floatformat:2 }}</td>
+        <td class="right">{{ r.line_vat|floatformat:2 }}</td>
+        <td class="right">{{ r.line_gross|floatformat:2 }}</td>
+        <td>{{ r.note }}</td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="10" class="center muted">Không có dòng nào / No rows</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <table class="totals">
+    <tr>
+      <td style="width:65%;"></td>
+      <td class="right" style="width:35%;">
+        <div><b>Tổng NET / Total (NET):</b> {{ total_net|floatformat:2 }}</div>
+        <div><b>Tổng VAT / VAT Amount:</b> {{ total_vat|floatformat:-2 }}</div>
+        <div><b>Tổng GROSS / Total (GROSS):</b> {{ total_gross|floatformat:2 }}</div>
+      </td>
+    </tr>
+  </table>
+
+  <div class="signature">
+    <div class="box">
+      <div><b>Người lập / Created By:</b></div>
+      <div class="muted">(ký, ghi rõ họ tên / Sign, Fullname)</div>
+    </div>
+    <div class="box">
+      <div><b>Người duyệt / Approved By:</b></div>
+      <div class="muted">(ký, ghi rõ họ tên / Sign, Fullname)</div>
+    </div>
+  </div>
+</body>
+</html>

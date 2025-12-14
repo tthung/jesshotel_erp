@@ -1,0 +1,483 @@
+{% extends 'layouts/base.html' %}
+{% load static %}
+
+{% block content %}
+
+<div class="w-full px-6 py-6 mx-auto">
+    <!-- cards row 4 -->
+    <div class="flex flex-wrap my-6 -mx-3">
+        <!-- card 1 -->
+        <div class="w-full max-w-full px-3 mt-0 mb-6 md:mb-0 md:flex-none lg:flex-none">
+            <div class="border-black/12.5 shadow-soft-xl relative flex min-w-0 flex-col break-words rounded-2xl border-0 border-solid bg-white bg-clip-border">
+                <div class="border-black/12.5 mb-0 rounded-t-2xl border-b-0 border-solid bg-white p-6 pb-0">
+                    <div class="flex flex-wrap mt-0 -mx-3">
+                        <div class="flex-none w-7/12 max-w-full px-3 mt-0 lg:w-1/2 lg:flex-none">
+                            <h2 class="text-2xl font-semibold">Orders List</h2>
+                            <div class="flex space-x-4">
+                                <div>
+                                    <form id="orderSearchForm" method="GET" action="" class="flex space-x-4">
+                                        <div class="px-1">
+                                            <input type="text" name="search" placeholder="Search by ID or Name" value="{{ search_query }}" class="border px-4 py-2 rounded">
+                                        </div>
+                                        <div class="px-1">
+                                            <select id="employeeSelect" name="employee_id" class="border px-4 py-2 rounded w-64">
+                                              <option value="">All employees</option>
+                                              {% for e in employees %}
+                                                <option value="{{ e.employee_id }}" {% if employee_id|default:'' == e.employee_id|stringformat:"s" %}selected{% endif %}>
+                                                  {{ e.name }} ({{ e.employee_id }})
+                                                </option>
+                                              {% endfor %}
+                                            </select>
+                                        </div>
+                                        <input type="hidden" name="from_date" id="from_date" value="{{ from_date }}">
+                                        <input type="hidden" name="to_date"   id="to_date"   value="{{ to_date }}">
+                                        <div class="w-40 px-1">
+                                            <a id="exportCsvLink" href="{% url 'api:dotykacka_orders_export_csv' %}?employee_id={{ employee_id }}&search={{ search_query }}"
+                                               class="inline-block w-full px-6 py-3 font-bold text-center text-white uppercase align-middle transition-all bg-transparent border-0 rounded-lg cursor-pointer shadow-soft-md bg-x-25 bg-150 leading-pro text-xs ease-soft-in tracking-tight-soft bg-gradient-to-tl from-green-600 to-cyan-400 hover:scale-102 hover:shadow-soft-xs active:opacity-85">
+                                              Export CSV
+                                            </a>
+                                        </div>
+                                        <div class="w-30 px-1">
+                                            <button type="submit" class="inline-block w-full px-6 py-3 font-bold text-center text-white uppercase align-middle transition-all bg-transparent border-0 rounded-lg cursor-pointer shadow-soft-md bg-x-25 bg-150 leading-pro text-xs ease-soft-in tracking-tight-soft bg-gradient-to-tl from-slate-600 to-cyan-400 hover:scale-102 hover:shadow-soft-xs active:opacity-85">Search</button>
+                                        </div>
+                                    </form>
+                                </div>
+                            </div>
+                            <div class="flex space-x-4 p-2">
+                                <div class="">
+                                    <form method="get" class="">
+                                        <label class="mr-2">Date range:</label>
+                                        <input type="text" id="filter-range" class="border px-4 py-2 rounded" placeholder="Select date range">
+                                        <button type="button" id="btn-update-dotykacka-orders-by-date" class="inline-block w-30 px-6 py-3 font-bold text-center text-white uppercase align-middle transition-all bg-transparent border-0 rounded-lg cursor-pointer shadow-soft-md bg-x-25 bg-150 leading-pro text-xs ease-soft-in tracking-tight-soft bg-gradient-to-tl from-green-600 to-cyan-400 hover:scale-102 hover:shadow-soft-xs active:opacity-85">Update</button>
+                                        <span id="order-update-status" class="ml-3 text-sm text-blue-500"></span>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="flex-auto p-6 px-0 pb-2">
+                    <div class="overflow-x-auto bg-white shadow-md rounded-lg">
+                        <table class="items-center w-full mb-0 align-top border-gray-200 text-slate-500 border-collapse">
+                            <thead class="align-bottom">
+                                <tr>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Order ID</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Branch ID</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Cloud ID</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Seller ID</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Course ID</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Customer ID</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">EET Subject ID</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Employee ID</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Related Invoice ID</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Related Order ID</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Source Order ID</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Table ID</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">BKP</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Canceled Date</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Completed</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Created</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Currency</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Document Number</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Document Type</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">External ID</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Fik</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Flags</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Item Count</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Location Accuracy</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Location Date</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Location Latitude</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Location Longitude</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Merchant Print Data</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Note</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Paid</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Parked</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">PKP</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Points</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Print Data</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Status</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Tags</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Tip Amount</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Total Value Rounded</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Updated</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Version Date</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for order in orders %}
+                                <tr class="cursor-pointer hover:bg-gray-100 border-collapse">
+                                    <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                        <div class="flex flex-col justify-center">
+                                            <a class="text-cyan-700 underline" href="{% url 'api:dotykacka_order_detail' order.id %}">{{ order.id }}</a>
+                                        </div>
+                                    </td>
+                                    <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                        <div class="flex flex-col justify-center">
+                                            <p class="mb-0 text-sm font-semibold leading-normal">{{ order.branch_id }}</p>
+                                        </div>
+                                    </td>
+                                    <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                        <div class="flex flex-col justify-center">
+                                            <p class="mb-0 text-sm font-semibold leading-normal">{{ order.cloud_id }}</p>
+                                        </div>
+                                    </td>
+                                    <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                        <div class="flex flex-col justify-center">
+                                            <p class="mb-0 text-sm font-semibold leading-normal">{{ order.seller_id }}</p>
+                                        </div>
+                                    </td>
+                                    <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                        <div class="flex flex-col justify-center">
+                                            <p class="mb-0 text-sm font-semibold leading-normal">{{ order.course_id }}</p>
+                                        </div>
+                                    </td>
+                                    <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                        <div class="flex flex-col justify-center">
+                                            <p class="mb-0 text-sm font-semibold leading-normal">{{ order.customer_id }}</p>
+                                        </div>
+                                    </td>
+                                    <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                        <div class="flex flex-col justify-center">
+                                            <p class="mb-0 text-sm font-semibold leading-normal">{{ order.eet_subject_id }}</p>
+                                        </div>
+                                    </td>
+                                    <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                        <div class="flex flex-col justify-center">
+                                            <p class="mb-0 text-sm font-semibold leading-normal">{{ order.employee_id }}</p>
+                                        </div>
+                                    </td>
+                                    <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                        <div class="flex flex-col justify-center">
+                                            <p class="mb-0 text-sm font-semibold leading-normal">{{ order.related_invoice_id }}</p>
+                                        </div>
+                                    </td>
+                                    <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                        <div class="flex flex-col justify-center">
+                                            <p class="mb-0 text-sm font-semibold leading-normal">{{ order.related_order_id }}</p>
+                                        </div>
+                                    </td>
+                                    <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                        <div class="flex flex-col justify-center">
+                                            <p class="mb-0 text-sm font-semibold leading-normal">{{ order.source_order_id }}</p>
+                                        </div>
+                                    </td>
+                                    <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                        <div class="flex flex-col justify-center">
+                                            <p class="mb-0 text-sm font-semibold leading-normal">{{ order.table_id }}</p>
+                                        </div>
+                                    </td>
+                                    <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                        <div class="flex flex-col justify-center">
+                                            <p class="mb-0 text-sm font-semibold leading-normal">{{ order.bkp }}</p>
+                                        </div>
+                                    </td>
+                                    <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                        <div class="flex flex-col justify-center">
+                                            <p class="mb-0 text-sm font-semibold leading-normal">{{ order.canceled_date|date:"d/m/Y H:i:s" }}</p>
+                                        </div>
+                                    </td>
+                                    <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                        <div class="flex flex-col justify-center">
+                                            <p class="mb-0 text-sm font-semibold leading-normal">{{ order.completed|date:"d/m/Y H:i:s" }}</p>
+                                        </div>
+                                    </td>
+                                    <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                        <div class="flex flex-col justify-center">
+                                            <p class="mb-0 text-sm font-semibold leading-normal">{{ order.created|date:"d/m/Y H:i:s" }}</p>
+                                        </div>
+                                    </td>
+                                    <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                        <div class="flex flex-col justify-center">
+                                            <p class="mb-0 text-sm font-semibold leading-normal">{{ order.currency }}</p>
+                                        </div>
+                                    </td>
+                                    <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                        <div class="flex flex-col justify-center">
+                                            <a class="text-cyan-700 underline" href="{% url 'api:dotykacka_order_detail' order.id %}">{{ order.document_number }}</a>
+                                        </div>
+                                    </td>
+                                    <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                        <div class="flex flex-col justify-center">
+                                            <p class="mb-0 text-sm font-semibold leading-normal">{{ order.document_type }}</p>
+                                        </div>
+                                    </td>
+                                    <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                        <div class="flex flex-col justify-center">
+                                            <p class="mb-0 text-sm font-semibold leading-normal">{{ order.external_id }}</p>
+                                        </div>
+                                    </td>
+                                    <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                        <div class="flex flex-col justify-center">
+                                            <p class="mb-0 text-sm font-semibold leading-normal">{{ order.fik }}</p>
+                                        </div>
+                                    </td>
+                                    <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                        <div class="flex flex-col justify-center">
+                                            <p class="mb-0 text-sm font-semibold leading-normal">{{ order.flags }}</p>
+                                        </div>
+                                    </td>
+                                    <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                        <div class="flex flex-col justify-center">
+                                            <p class="mb-0 text-sm font-semibold leading-normal">{{ order.item_count }}</p>
+                                        </div>
+                                    </td>
+                                    <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                        <div class="flex flex-col justify-center">
+                                            <p class="mb-0 text-sm font-semibold leading-normal">{{ order.location_accuracy }}</p>
+                                        </div>
+                                    </td>
+                                    <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                        <div class="flex flex-col justify-center">
+                                            <p class="mb-0 text-sm font-semibold leading-normal">{{ order.location_date|date:"d/m/Y H:i:s" }}</p>
+                                        </div>
+                                    </td>
+                                    <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                        <div class="flex flex-col justify-center">
+                                            <p class="mb-0 text-sm font-semibold leading-normal">{{ order.location_latitude }}</p>
+                                        </div>
+                                    </td>
+                                    <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                        <div class="flex flex-col justify-center">
+                                            <p class="mb-0 text-sm font-semibold leading-normal">{{ order.location_longitude }}</p>
+                                        </div>
+                                    </td>
+                                    <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                        <div class="flex flex-col justify-center">
+                                            <p class="mb-0 text-sm font-semibold leading-normal">{{ order.merchant_print_data }}</p>
+                                        </div>
+                                    </td>
+                                    <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                        <div class="flex flex-col justify-center">
+                                            <p class="mb-0 text-sm font-semibold leading-normal">{{ order.note }}</p>
+                                        </div>
+                                    </td>
+                                    <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                        <div class="flex flex-col justify-center">
+                                            <p class="mb-0 text-sm font-semibold leading-normal">{{ order.paid }}</p>
+                                        </div>
+                                    </td>
+                                    <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                        <div class="flex flex-col justify-center">
+                                            <p class="mb-0 text-sm font-semibold leading-normal">{{ order.parked }}</p>
+                                        </div>
+                                    </td>
+                                    <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                        <div class="flex flex-col justify-center">
+                                            <p class="mb-0 text-sm font-semibold leading-normal">{{ order.pkp }}</p>
+                                        </div>
+                                    </td>
+                                    <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                        <div class="flex flex-col justify-center">
+                                            <p class="mb-0 text-sm font-semibold leading-normal">{{ order.points }}</p>
+                                        </div>
+                                    </td>
+                                    <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                        <div class="flex flex-col justify-center">
+                                            <p class="mb-0 text-sm font-semibold leading-normal">{{ order.print_data }}</p>
+                                        </div>
+                                    </td>
+                                    <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                        <div class="flex flex-col justify-center">
+                                            <p class="mb-0 text-sm font-semibold leading-normal">{{ order.status }}</p>
+                                        </div>
+                                    </td>
+                                    <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                        <div class="flex flex-col justify-center">
+                                            <p class="mb-0 text-sm font-semibold leading-normal">{{ order.tags }}</p>
+                                        </div>
+                                    </td>
+                                    <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                        <div class="flex flex-col justify-center">
+                                            <p class="mb-0 text-sm font-semibold leading-normal">{{ order.tip_amount }}</p>
+                                        </div>
+                                    </td>
+                                    <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                        <div class="flex flex-col justify-center">
+                                            <p class="mb-0 text-sm font-semibold leading-normal">{{ order.total_value_rounded }}</p>
+                                        </div>
+                                    </td>
+                                    <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                        <div class="flex flex-col justify-center">
+                                            <p class="mb-0 text-sm font-semibold leading-normal">{{ order.updated|date:"d/m/Y H:i:s" }}</p>
+                                        </div>
+                                    </td>
+                                    <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                        <div class="flex flex-col justify-center">
+                                            <p class="mb-0 text-sm font-semibold leading-normal">{{ order.version_date|date:"d/m/Y H:i:s" }}</p>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="11" class="text-center py-4">No products found.</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                        <!-- Phân trang -->
+                        <div class="mt-4">
+                            {% if orders.has_previous %}
+                              <a href="?page=1&search={{ search_query }}&employee_id={{ employee_id }}&from_date={{ from_date }}&to_date={{ to_date }}" class="px-3 py-1 border">First</a>
+                              <a href="?page={{ orders.previous_page_number }}&search={{ search_query }}&employee_id={{ employee_id }}&from_date={{ from_date }}&to_date={{ to_date }}" class="px-3 py-1 border">Previous</a>
+                            {% endif %}
+                          
+                            <span class="px-3 py-1 border">Page {{ orders.number }} / {{ orders.paginator.num_pages }}</span>
+                          
+                            {% if orders.has_next %}
+                              <a href="?page={{ orders.next_page_number }}&search={{ search_query }}&employee_id={{ employee_id }}&from_date={{ from_date }}&to_date={{ to_date }}" class="px-3 py-1 border">Next</a>
+                              <a href="?page={{ orders.paginator.num_pages }}&search={{ search_query }}&employee_id={{ employee_id }}&from_date={{ from_date }}&to_date={{ to_date }}" class="px-3 py-1 border">Last</a>
+                            {% endif %}
+                        </div>                          
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% include 'includes/footer.html' %}
+    <!-- Modal Edit Event -->
+    <div id="loadingModal" class="fixed inset-0 hidden flex items-center justify-center bg-white bg-opacity-50 z-50">
+        <div class="border-black/12.5 shadow-soft-xl relative flex min-w-0 flex-col break-words rounded-2xl border-0 border-solid bg-white bg-clip-border p-6">
+            <div class="flex flex-row items-center space-x-4">
+                <!-- Spinner -->
+                <div class="w-12 h-12 rounded-full border-4 border-solid border-green-500 border-t-transparent animate-spin"></div>
+                <!-- Text -->
+                <span class="text-lg font-semibold text-gray-700 px-4">Updating Dotykacka Orders: </span>
+                <span id="pageStatus" class="text-lg font-bold text-green-700"></span>
+            </div>
+        </div>
+    </div>
+    <!-- End Pop-up View for Edit -->    
+</div>
+<script>
+    // Select2
+    $('#employeeSelect').select2({ width: '16rem', placeholder: 'All employees', allowClear: true });
+  
+    // Context date -> picker
+    const ctxFrom = "{{ from_date|default:'' }}";
+    const ctxTo   = "{{ to_date|default:'' }}";
+    const today = new Date().toISOString().slice(0,10);
+  
+    const picker = new Litepicker({
+      element: document.getElementById('filter-range'),
+      singleMode: false,
+      format: 'YYYY-MM-DD',
+      startDate: ctxFrom || today,
+      endDate: ctxTo || today,
+      autoApply: true
+    });
+  
+    const searchForm = document.getElementById('orderSearchForm');
+    const fromInput  = document.getElementById('from_date');
+    const toInput    = document.getElementById('to_date');
+  
+    function pushRangeToHidden(){
+        const start = picker.getStartDate();
+        const end   = picker.getEndDate();
+        if (start && end) {
+          fromInput.value = start.format('YYYY-MM-DD');
+          toInput.value   = end.format('YYYY-MM-DD');
+        } else {
+          fromInput.value = '';
+          toInput.value   = '';
+        }
+    }
+  
+    // Cập nhật link Export CSV theo filter hiện tại
+    function refreshExportLink(){
+      const params = new URLSearchParams(window.location.search);
+      const start = picker.getStartDate();
+      const end   = picker.getEndDate();
+  
+      if (start && end) {
+        params.set('from_date', start.format('YYYY-MM-DD'));
+        params.set('to_date',   end.format('YYYY-MM-DD'));
+      } else {
+        params.delete('from_date'); params.delete('to_date');
+      }
+  
+      const emp = document.getElementById('employeeSelect').value;
+      if (emp) params.set('employee_id', emp); else params.delete('employee_id');
+  
+      const searchVal = document.querySelector('input[name="search"]').value || '';
+      if (searchVal) params.set('search', searchVal); else params.delete('search');
+  
+      const url = new URL("{% url 'api:dotykacka_orders_export_csv' %}", window.location.origin);
+      url.search = params.toString();
+      document.getElementById('exportCsvLink').href = url.toString();
+    }
+
+    searchForm.addEventListener('submit', function(e){
+        pushRangeToHidden();
+    });
+  
+    picker.on('selected', () => {
+        const start = picker.getStartDate();
+        const end   = picker.getEndDate();
+        if (!start || !end) return;
+        pushRangeToHidden();
+        refreshExportLink();
+        searchForm.submit();
+    });
+  
+    document.getElementById('employeeSelect').addEventListener('change', () => {
+      pushRangeToHidden();
+      refreshExportLink();
+      searchForm.submit();
+    });
+  
+    document.querySelector('input[name="search"]').addEventListener('input', refreshExportLink);
+  
+    // Khởi tạo lần đầu
+    pushRangeToHidden();
+    refreshExportLink();
+  
+    function runUpdate(urlBase) {
+      const start = picker.getStartDate();
+      const end = picker.getEndDate();
+      if (!start || !end) {
+        Swal.fire({
+          title:"Error!", text:"Please select date range!", icon:"error",
+          customClass:{ confirmButton:'bg-red-500 text-white px-4 py-2 rounded shadow hover:bg-red-600' },
+          buttonsStyling:false
+        });
+        return;
+      }
+      const fromDate = start.format('YYYY-MM-DD');
+      const toDate = end.format('YYYY-MM-DD');
+  
+      document.getElementById('loadingModal').classList.remove('hidden');
+      let currentPage = 1;
+      document.getElementById("pageStatus").textContent = `${currentPage}`;
+      let interval = setInterval(function(){ currentPage++; document.getElementById("pageStatus").textContent = `${currentPage}`; }, 300);
+  
+      fetch(`${urlBase}?from_date=${fromDate}&to_date=${toDate}`, {
+        method: "POST",
+        headers: { "X-CSRFToken": "{{ csrf_token }}" }
+      })
+      .then(r => { clearInterval(interval); if(!r.ok) throw new Error(`HTTP error! Status: ${r.status}`); return r.json(); })
+      .then(data => {
+        document.getElementById("pageStatus").textContent = "Done";
+        setTimeout(() => {
+          document.getElementById("loadingModal").classList.add("hidden");
+          Swal.fire({
+            title:"Success!", text:data.message, icon:"success",
+            customClass:{ confirmButton:'bg-teal-500 text-white px-4 py-2 rounded shadow hover:bg-teal-600' },
+            buttonsStyling:false
+          });
+        }, 400);
+      })
+      .catch(err => {
+        clearInterval(interval);
+        document.getElementById("loadingModal").classList.add("hidden");
+        Swal.fire({
+          title:"Error!", text:"Error: " + err, icon:"error",
+          customClass:{ confirmButton:'bg-red-500 text-white px-4 py-2 rounded shadow hover:bg-red-600' },
+          buttonsStyling:false
+        });
+      });
+    }
+    document.getElementById('btn-update-dotykacka-orders-by-date').onclick = function(){
+      runUpdate("{% url 'api:update_dotykacka_orders_by_date' %}");
+    };
+</script>  
+{% endblock content %}

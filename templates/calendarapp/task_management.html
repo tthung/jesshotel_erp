@@ -1,0 +1,771 @@
+{% extends 'layouts/base.html' %}
+{% load static %}{% block content %}<!-- cards -->
+<div class="w-full px-6 py-6 mx-auto">
+    <!-- cards row 4 -->
+    <div class="flex flex-wrap my-6 -mx-3">
+        <!-- card 1 -->
+        <div class="w-full max-w-full px-3 mt-0 mb-6 md:mb-0 md:flex-none lg:flex-none">
+            <div class="border-black/12.5 shadow-soft-xl relative flex min-w-0 flex-col break-words rounded-2xl border-0 border-solid bg-white bg-clip-border">
+                <div class="border-black/12.5 mb-0 rounded-t-2xl border-b-0 border-solid bg-white p-6 pb-0">
+                    <div class="flex flex-wrap mt-0 -mx-3">
+                        <div class="flex-none w-7/12 max-w-full px-3 mt-0 lg:w-1/2 lg:flex-none">
+                            <h6>Task List</h6>
+                            <div class="mb-4">
+                                <label class="mr-2 font-semibold">Fillter by status:</label>
+                                <select id="taskFilter" class="border-2 border-gray-300 rounded">
+                                    <option value="">All</option>
+                                    <option value="needs-action">Needs Action</option>
+                                    <option value="in-progress">In Progress</option>
+                                    <option value="completed">Completed</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="flex-auto p-6 px-0 pb-2">
+                    <div class="overflow-x-auto">
+                        <table class="items-center w-full mb-0 align-top border-gray-200 text-slate-500">
+                            <thead class="align-bottom">
+                                <tr>
+                                    <th class="px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b border-l border-r border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Task</th>
+                                    <th class="px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b border-r border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Progress</th>
+                                    <th class="px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b border-r border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Complete (%)</th>
+                                    <th class="px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b border-r border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Action</th>
+                                    <th class="px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b border-r border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">User</th>
+                                    <th class="px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b border-r border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Created</th>
+                                    <th class="px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b border-r border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Finished</th>
+                                    <th class="px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b border-r border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Timesheet</th>
+                                </tr>
+                            </thead>
+                            <tbody id="taskTableBody">
+                            </tbody>
+                        </table>
+                        <div class="mt-4 text-center" id="paginationControls"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% include 'includes/footer.html' %}
+    <!-- Modal Scan QR Code -->
+    <div id="qrModal" class="fixed inset-0 hidden items-center justify-center bg-opacity-50">
+        <div class="bg-white rounded-lg p-6 shadow-xl text-center">
+            <h3 class="text-lg font-semibold">Scan QR Code to submit task</h3>
+            <div id="qr-reader" class="items-center mt-4"></div>
+            <button id="closeQrModal" class="mt-4 bg-slate-400 hover:scale-102 hover:bg-slate-700 active:bg-slate-700 text-white px-4 py-2 rounded w-full">Cancel</button>
+        </div>
+    </div>
+    <!-- Subtask View Section -->
+    <div id="subtaskView" class="hidden">
+        <div class="p-4 bg-white rounded shadow-md">
+            <button id="backToTaskList" class="mb-4 px-4 py-2 bg-gray-300 hover:bg-gray-400 rounded text-sm">← Back</button>
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-lg font-semibold mb-2" id="subtaskTitle"></h3>
+            </div>
+            <div class="mb-4">
+                <h4 id="timeLeft" class="text-sm font-semibold"></h4>
+            </div>
+            <table class="w-full text-sm text-left border">
+                <thead class="bg-gray-100">
+                    <tr>
+                        <th class="p-2 border">Subtask</th>
+                        <th class="p-2 border">Progress</th>
+                        <th class="p-2 border">Complete (%)</th>
+                        <th class="p-2 border">Action</th>
+                    </tr>
+                </thead>
+                <tbody id="subtaskViewTableBody"></tbody>
+            </table>
+            <div class="mt-4 flex justify-end">
+                <div class="w-40 px-1">
+                    <button id="completeAll" class="inline-block w-full px-6 py-3 font-bold text-center text-white uppercase align-middle transition-all bg-transparent border-0 rounded-lg cursor-pointer shadow-soft-md bg-x-25 bg-150 leading-pro text-xs ease-soft-in tracking-tight-soft bg-gradient-to-tl from-green-600 to-cyan-400 hover:scale-102 hover:shadow-soft-xs active:opacity-85">Complete All</button>
+                    <button id="reopenAll" class="inline-block w-full px-6 py-3 font-bold text-center text-white uppercase align-middle transition-all bg-transparent border-0 rounded-lg cursor-pointer shadow-soft-md bg-x-25 bg-150 leading-pro text-xs ease-soft-in tracking-tight-soft bg-gradient-to-tl from-slate-600 to-cyan-400 hover:scale-102 hover:shadow-soft-xs active:opacity-85 hidden">Reopen All</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+    $(document).ready(function () {
+
+        let currentPage = parseInt(localStorage.getItem('currentPage') || '1', 10);
+        let lastDataHash = localStorage.getItem('lastDataHash') || '';
+        let lastFilter = localStorage.getItem('lastFilter') || '';
+        let firstLoad = true;
+
+        const savedFilter = localStorage.getItem('lastFilter') || '';
+        $("#taskFilter").val(savedFilter);
+
+        function simpleHash(str) {
+            let h = 0, i, chr;
+            if (str.length === 0) return '0';
+            for (i = 0; i < str.length; i++) {
+                chr = str.charCodeAt(i);
+                h = ((h << 5) - h) + chr;
+                h |= 0;
+            }
+            return h.toString();
+        }
+
+        function simpleHash(str) {
+        // hash nhanh cho việc so sánh thay đổi
+        let h = 0, i, chr;
+        if (str.length === 0) return '0';
+        for (i = 0; i < str.length; i++) {
+            chr = str.charCodeAt(i);
+            h = ((h << 5) - h) + chr;
+            h |= 0; // 32bit int
+        }
+        return h.toString();
+        }
+
+        let countdownTimer;
+        let taskTimer;
+
+        function formatDate(datetimeStr) {
+            if (!datetimeStr) return '';
+            const date = new Date(Date.parse(datetimeStr));
+            const formatter = new Intl.DateTimeFormat('en-UK', {
+                timeZone: 'Europe/Warsaw',
+                year: 'numeric',
+                month: '2-digit',
+                day: '2-digit',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+            return formatter.format(date).replace(',', '');
+        }               
+        window.formatDate = formatDate;
+
+        function loadTasks(page = null) {
+            if (page === null) {
+                page = parseInt(localStorage.getItem('currentPage') || '1', 10);
+            }
+    
+            const filter = $("#taskFilter").val();
+            const perPage = 50;
+    
+            // chỉ thêm status khi có giá trị
+            let url = `{% url 'calendarapp:fetch_tasks' %}?page=${page}&per_page=${perPage}&t=${Date.now()}`;
+            if (filter) url += `&status=${encodeURIComponent(filter)}`;
+    
+            $.ajax({
+                url,
+                method: "GET",
+                success: function (response) {
+                    // payload để hash
+                    const keyPayload = JSON.stringify({
+                        tasks: response.tasks,
+                        page: response.page,
+                        num_pages: response.num_pages,
+                        total_tasks: response.total_tasks,
+                        status: filter
+                    });
+
+                    const hash = simpleHash(keyPayload);
+                    const tableEmpty = $("#taskTableBody").children().length === 0;
+    
+                    if (firstLoad || hash !== lastDataHash || tableEmpty) {
+                        localStorage.setItem("tasks", JSON.stringify(response.tasks));
+                        localStorage.setItem("tasks_meta", JSON.stringify({
+                            page: response.page,
+                            num_pages: response.num_pages,
+                            has_previous: response.has_previous,
+                            has_next: response.has_next,
+                            status: filter
+                        }));
+                        updateTable(response.tasks);
+                        updatePagination(response.page, response.num_pages, response.has_previous, response.has_next);
+                        lastDataHash = hash;
+                        localStorage.setItem('lastDataHash', hash);
+                        firstLoad = false;
+                    }
+    
+                    // lưu state
+                    currentPage = response.page;
+                    localStorage.setItem('currentPage', String(currentPage));
+                    localStorage.setItem('lastFilter', filter);
+                },
+                error: function (xhr) {
+                    console.error("Error fetching tasks:", xhr.responseText);
+                }
+            });
+        }    
+
+        function updateTable(tasks) {
+            let html = "";
+            let sortedTasks = Object.entries(tasks).map(([id, task]) => ({ id, ...task }));
+
+            sortedTasks.sort((a, b) => {
+                // So sánh theo is_done trước
+                if ((a.is_done || 0) !== (b.is_done || 0)) {
+                    return (a.is_done || 0) - (b.is_done || 0);
+                }
+            
+                // Nếu cùng is_done thì so sánh created_at (đổi từ dd/mm/yyyy về yyyy-mm-dd để dễ sort)
+                const dateA = new Date(a.created);
+                const dateB = new Date(b.created);
+            
+                // Sắp xếp mới nhất trước
+                return dateB - dateA;
+            });     
+
+            sortedTasks.forEach((task) => {
+                let taskId = task.id;
+                let timesheetDisplay = "";
+                task.timesheet_info.forEach(info => {
+                    if (info.timesheet_start && info.total_minutes == null) {
+                        let startTime = new Date(info.timesheet_start);
+                        let now = new Date();
+                        let diffMs = now - startTime;
+                        let minutes = Math.floor(diffMs / 60000);
+                        let seconds = Math.floor((diffMs % 60000) / 1000);
+                        timesheetDisplay += `<span class="timesheet-timer" data-start="${info.timesheet_start}">${minutes}:${seconds.toString().padStart(2, '0')}</span><br>`;
+                    }
+                     else if (info.total_minutes) {
+                        timesheetDisplay += `${info.total_minutes} min<br>`;
+                    } else {
+                        timesheetDisplay += `--:--<br>`;
+                    }
+                });
+
+                html += `
+                    <tr class="task-row cursor-pointer hover:bg-gray-100" data-id="${taskId}">
+                        <td class="p-2 align-middle bg-transparent border-b border-l border-r whitespace-nowrap">
+                            <div class="flex flex-col justify-center">
+                                <h6 class="mb-0 leading-normal text-sm">${task.title}</h6>
+                            </div>
+                        </td>
+                        <td class="p-2 align-middle bg-transparent border-b border-r whitespace-nowrap">
+                            <div class="flex flex-col justify-center">
+                                <h6 class="mb-0 leading-normal text-xs">${task.progress}</h6>
+                            </div>
+                        </td>
+                        <td class="p-2 align-middle bg-transparent border-b border-r whitespace-nowrap">
+                            <div class="flex flex-col justify-center">
+                                <h6 class="mb-0 leading-normal text-xs">${task.percentComplete}%</h6>
+                            </div>
+                        </td>
+                        <td class="p-2 align-middle bg-transparent border-b border-r whitespace-nowrap">
+                            <button class="view-subtasks inline-block w-full px-6 py-3 font-bold text-center text-white uppercase align-middle transition-all bg-transparent border-0 rounded-lg cursor-pointer shadow-soft-md bg-x-25 bg-150 leading-pro text-xs ease-soft-in tracking-tight-soft bg-gradient-to-tl from-green-600 to-cyan-400 hover:scale-102 hover:shadow-soft-xs active:opacity-85 text-white px-4 py-2 rounded mr-2 text-xs" data-id="${taskId}">View</button>
+                        </td>
+                        <td class="p-2 align-middle bg-transparent border-b border-r whitespace-nowrap">
+                            <div class="flex flex-col justify-center">
+                                <h6 class="mb-0 leading-normal text-xs">${task.participants}</h6>
+                            </div>
+                        </td>
+                        <td class="p-2 align-middle bg-transparent border-b border-r whitespace-nowrap">
+                            <div class="flex flex-col justify-center">
+                                <h6 class="mb-0 leading-normal text-xs">${formatDate(task.created)}</h6>
+                            </div>
+                        </td>
+                        <td class="p-2 align-middle bg-transparent border-b border-r whitespace-nowrap">
+                            <div class="flex flex-col justify-center">
+                                <h6 class="mb-0 leading-normal text-xs">${formatDate(task.updated)}</h6>
+                            </div>
+                        </td>
+                        <td class="p-2 align-middle bg-transparent border-b border-r whitespace-nowrap">
+                            <div class="flex flex-col justify-center">
+                                <h6 class="mb-0 leading-normal text-xs">${timesheetDisplay}</h6>
+                            </div>
+                        </td>
+                    </tr>`;
+            });
+            $("#taskTableBody").html(html);
+            activateTimers();
+        }
+
+        function activateTimers() {
+            $(".timesheet-timer").each(function() {
+                let element = $(this);
+                let startTime = new Date(element.data("start"));
+        
+                setInterval(() => {
+                    let now = new Date();
+                    let diffMs = now - startTime;
+                    let minutes = Math.floor(diffMs / 60000);
+                    let seconds = Math.floor((diffMs % 60000) / 1000);
+                    element.text(`${minutes}:${seconds.toString().padStart(2, '0')}`);
+                }, 1000);
+            });
+        }
+
+        function updatePagination(currentPage, totalPages, hasPrevious, hasNext) {
+            let html = "";
+        
+            if (hasPrevious) {
+                html += `<a href="#" class="paginate-btn px-3 py-1 border" data-page="1">First</a>`;
+                html += `<a href="#" class="paginate-btn px-3 py-1 border" data-page="${currentPage - 1}">Previous</a>`;
+            }
+        
+            html += `<span class="px-3 py-1 border">Page ${currentPage} / ${totalPages}</span>`;
+        
+            if (hasNext) {
+                html += `<a href="#" class="paginate-btn px-3 py-1 border" data-page="${currentPage + 1}">Next</a>`;
+                html += `<a href="#" class="paginate-btn px-3 py-1 border" data-page="${totalPages}">Last</a>`;
+            }
+        
+            $("#paginationControls").html(html);
+        }
+
+        function openSubTaskPanel(taskId) {
+            const baseUrl = "{% url 'calendarapp:fetch_subtasks' 0 %}".replace(/0\/?$/, '');
+            fetch(`${baseUrl}${taskId}`)
+                .then(res => res.json())
+                .then(data => {
+                    $("#taskTableBody").closest(".flex-auto").addClass("hidden");
+                    $("#subtaskView").removeClass("hidden");
+        
+                    $("#subtaskTitle").text(`Task: ${data.parent_title}`);
+                    $("#subtaskView").attr("data-parent-id", taskId);
+        
+                    let allCompleted = true;
+                    let html = "";
+        
+                    data.sub_tasks.forEach(sub => {
+                        if (sub.progress !== "completed") {
+                            allCompleted = false;
+                        }
+        
+                        html += `
+                            <tr data-id="${sub.id}">
+                                <td class="p-2 border">${sub.title}</td>
+                                <td class="p-2 border">${sub.progress}</td>
+                                <td class="p-2 border">${sub.percentComplete}%</td>
+                                <td class="p-2 border">
+                                    <div class="w-40 px-1">
+                                    ${sub.progress === "completed" 
+                                        ? `<button class="reopen-task inline-block w-40 px-6 py-3 font-bold text-center text-white uppercase align-middle transition-all bg-transparent border-0 rounded-lg cursor-pointer shadow-soft-md bg-x-25 bg-150 leading-pro text-xs ease-soft-in tracking-tight-soft bg-gradient-to-tl from-slate-600 to-cyan-400 hover:scale-102 hover:shadow-soft-xs active:opacity-85" data-id="${sub.id}">🔄 Reopen</button>`
+                                        : `<button class="complete-task inline-block w-40 px-6 py-3 font-bold text-center text-white uppercase align-middle transition-all bg-transparent border-0 rounded-lg cursor-pointer shadow-soft-md bg-x-25 bg-150 leading-pro text-xs ease-soft-in tracking-tight-soft bg-gradient-to-tl from-green-600 to-cyan-400 hover:scale-102 hover:shadow-soft-xs active:opacity-85" data-id="${sub.id}">✅ Complete</button>`
+                                    }
+                                    </div>
+                                </td>
+                            </tr>`;
+                    });
+        
+                    $("#subtaskViewTableBody").html(html);
+        
+                    // Toggle nút Complete All / Reopen All
+                    if (allCompleted) {
+                        $("#completeAll").addClass("hidden");
+                        $("#reopenAll").removeClass("hidden");
+                    } else {
+                        $("#completeAll").removeClass("hidden");
+                        $("#reopenAll").addClass("hidden");
+                    }
+                })
+                .catch((error) => {
+                    Swal.fire({
+                        title: "Error!",
+                        text: "Error fetching sub-tasks: " + error,
+                        icon: "error",
+                        customClass: {
+                            confirmButton: 'bg-red-500 text-white px-4 py-2 rounded shadow hover:bg-red-600'
+                        },
+                        buttonsStyling: false
+                    });
+                });
+        }        
+
+        $("#backToTaskList").click(function () {
+            clearInterval(countdownTimer);
+            timeLeft = 0;
+            $("#timeLeft").text("");
+            $("#subtaskView").addClass("hidden");
+            $("#taskTableBody").closest(".flex-auto").removeClass("hidden");
+        });        
+
+        function updateParentTaskButton() {
+            let allCompleted = true;
+            let totalSubTasks = 0;
+            let completedSubTasks = 0;
+        
+            $("#subTaskTableBody tr").each(function () {
+                let progress = $(this).find(".progress").text().trim();
+                totalSubTasks++;
+                if (progress === "completed") {
+                    completedSubTasks++;
+                } else {
+                    allCompleted = false;
+                }
+            });
+        
+            let parentCompletePercent = totalSubTasks > 0 ? (completedSubTasks / totalSubTasks) * 100 : 0;
+            let parentTaskId = $("#subTaskModal").attr("data-parent-id");
+        
+            if (allCompleted) {
+                $("#completeAll").hide().addClass("hidden");
+                $("#reopenAll").show().removeClass("hidden");
+        
+                // Gửi cập nhật task cha thành completed
+                $.ajax({
+                    url: `{% url 'calendarapp:batch_update_tasks' %}`,
+                    method: "PATCH",
+                    contentType: "application/json",
+                    data: JSON.stringify({
+                        tasks: [{ id: parentTaskId, progress: "completed", percentComplete: 100 }]
+                    }),
+                    success: function () {
+                        console.log("✅ Parent task auto-updated to completed!");
+                        loadTasks();
+                    },
+                    error: function (xhr) {
+                        Swal.fire({
+                            title: "Error!",
+                            text: "Error updating parent task: " + xhr.responseText,
+                            icon: "error",
+                            customClass: {
+                                confirmButton: 'bg-red-500 text-white px-4 py-2 rounded shadow hover:bg-red-600'
+                            },
+                            buttonsStyling: false
+                        });
+                    }
+                });
+            } else {
+                $("#completeAll").show().removeClass("hidden");
+                $("#reopenAll").hide().addClass("hidden");
+        
+                // Cập nhật task cha thành in-progress
+                $.ajax({
+                    url: `{% url 'calendarapp:batch_update_tasks' %}`,
+                    method: "PATCH",
+                    contentType: "application/json",
+                    data: JSON.stringify({
+                        tasks: [{ id: parentTaskId, progress: "in-progress", percentComplete: parentCompletePercent }]
+                    }),
+                    success: function () {
+                        console.log("🔄 Parent task auto-updated to in-progress");
+                        loadTasks();
+                    },
+                    error: function (xhr) {
+                        Swal.fire({
+                            title: "Error!",
+                            text: "Error updating parent task: " + xhr.responseText,
+                            icon: "error",
+                            customClass: {
+                                confirmButton: 'bg-red-500 text-white px-4 py-2 rounded shadow hover:bg-red-600'
+                            },
+                            buttonsStyling: false
+                        });
+                    }
+                });
+            }
+        }
+
+        function updateSubTaskUI(taskId, newProgress, newPercent) {
+            let row = $(`#subTaskTableBody tr[data-id="${taskId}"]`);
+            console.log(`🔍 Finding row for Task ${taskId}:`, row.length ? "Found" : "Not found", row);
+            
+            let progressElement = row.find(".progress");
+            let percentElement = row.find(".percentComplete");
+            let actionCell = row.find(".action");
+            
+            console.log(`🔍 Progress element:`, progressElement.length ? "Found" : "Not found", progressElement);
+            console.log(`🔍 PercentComplete element:`, percentElement.length ? "Found" : "Not found", percentElement);
+            console.log(`🔍 Action element:`, actionCell.length ? "Found" : "Not found", actionCell);
+            
+            progressElement.text(newProgress);
+            percentElement.text(newPercent + "%");
+            
+            if (newProgress === "completed") {
+                actionCell.html(`<button class="action reopen-task btn btn-warning" data-id="${taskId}">🔄 Reopen</button>`);
+            } else {
+                actionCell.html(`<button class="action complete-task btn btn-success" data-id="${taskId}">✅ Complete</button>`);
+            }
+        }              
+        
+        // Đánh dấu hoàn thành task/sub-task
+        $(document).on("click", ".complete-task, .reopen-task", function () {
+            let taskId = $(this).data("id");
+            let newProgress = $(this).hasClass("complete-task") ? "completed" : "needs-action";
+            let newPercent = newProgress === "completed" ? 100 : 0;
+            $.ajax({
+                url: `{% url 'calendarapp:batch_update_tasks' %}`,
+                method: "PATCH",
+                contentType: "application/json",
+                data: JSON.stringify({ tasks: [{ id: taskId, progress: newProgress, percentComplete: newPercent }] }),
+                success: function () {
+                    // reload lại subtaskView
+                    const parentId = $("#subtaskView").attr("data-parent-id");
+                    openSubTaskPanel(parentId);
+                },
+                error: function (xhr) {
+                    Swal.fire({
+                        title: "Error!",
+                        text: "Error updating task: " + xhr.responseText,
+                        icon: "error",
+                        customClass: {
+                            confirmButton: 'bg-red-500 text-white px-4 py-2 rounded shadow hover:bg-red-600'
+                        },
+                        buttonsStyling: false
+                    });
+                }
+            });
+        });        
+
+        // ✅ Xử lý khi bấm Complete All
+        $("#completeAll").click(function () {
+            const parentId = $("#subtaskView").attr("data-parent-id");
+            let updates = [{ id: parentId, progress: "completed", percentComplete: 100 }];
+            $("#subtaskViewTableBody tr").each(function () {
+                const subId = $(this).data("id");
+                updates.push({ id: subId, progress: "completed", percentComplete: 100 });
+            });
+            $.ajax({
+                url: `{% url 'calendarapp:batch_update_tasks' %}`,
+                method: "PATCH",
+                contentType: "application/json",
+                data: JSON.stringify({ tasks: updates }),
+                success: function () {
+                    openSubTaskPanel(parentId);
+                    loadTasks();
+                },
+                error: function (xhr) {
+                    Swal.fire({
+                        title: "Error!",
+                        text: "Error updating tasks: " + xhr.responseText,
+                        icon: "error",
+                        customClass: {
+                            confirmButton: 'bg-red-500 text-white px-4 py-2 rounded shadow hover:bg-red-600'
+                        },
+                        buttonsStyling: false
+                    });
+                }
+            });
+        });
+            
+        $("#reopenAll").click(function () {
+            const parentId = $("#subtaskView").attr("data-parent-id");
+            let updates = [{ id: parentId, progress: "needs-action", percentComplete: 0 }];
+            $("#subtaskViewTableBody tr").each(function () {
+                const subId = $(this).data("id");
+                updates.push({ id: subId, progress: "needs-action", percentComplete: 0 });
+            });
+            $.ajax({
+                url: `{% url 'calendarapp:batch_update_tasks' %}`,
+                method: "PATCH",
+                contentType: "application/json",
+                data: JSON.stringify({ tasks: updates }),
+                success: function () {
+                    console.log("✅ All tasks reopened!");
+                    openSubTaskPanel(parentId); // Làm mới toàn bộ modal
+                    loadTasks();
+                },
+                error: function (xhr) {
+                    Swal.fire({
+                        title: "Error!",
+                        text: "Error reopening tasks: " + xhr.responseText,
+                        icon: "error",
+                        customClass: {
+                            confirmButton: 'bg-red-500 text-white px-4 py-2 rounded shadow hover:bg-red-600'
+                        },
+                        buttonsStyling: false
+                    });
+                }
+            });
+        });
+
+        $("#taskFilter").change(function () {
+            // khi đổi filter: về page 1 & buộc render lại
+            currentPage = 1;
+            localStorage.setItem('currentPage', '1');
+            localStorage.setItem('lastFilter', $("#taskFilter").val() || '');
+            lastDataHash = '';                 // force update
+            localStorage.removeItem('lastDataHash');
+            firstLoad = true;                  // force update
+            loadTasks(1);
+        });
+
+        loadTasks();
+        setInterval(loadTasks, 5000);   
+
+        $(document).on("click", ".view-subtasks", function () {
+            const taskId = $(this).data("id");
+            if (!taskId) return alert("❌ Task ID is undefined");
+        
+            $("#qrModal").attr("data-task-id", taskId);
+            $("#qrModal").removeClass("hidden").addClass("show");
+            $("#qrModal").css({ display: "flex", opacity: "1", visibility: "visible" });
+        
+            $("#confirmQrOpenTask").addClass("hidden");
+            startQrScanner();
+        });
+        
+        $("#closeQrModal").click(function () {
+            console.log("🔹 Đóng pop-up QR scanner...");
+            $("#qrModal").removeClass("show").addClass("hidden");
+            $("#qrModal").css({ display: "none", opacity: "0", visibility: "hidden" });
+        });
+
+        function onQrScanned(result) {
+            if (result.startsWith("TASK-VERIFY-")) {
+                $("#confirmQrOpenTask").removeClass("hidden");
+            }
+        }
+
+        $("#confirmQrOpenTask").click(function () {
+            const taskId = $("#qrModal").attr("data-task-id");
+            if (!taskId) return alert("❌ Task ID is undefined!");
+            sessionStorage.setItem("hasScannedQR", "1");
+            sessionStorage.setItem("qrVerifiedAt", Date.now().toString());
+            $("#qrModal").removeClass("show").addClass("hidden")
+                .css({ display: "none", opacity: "0", visibility: "hidden" });
+            openSubTaskPanel(taskId);
+            startCountdown();
+        });
+
+        function isQrValid() {
+            const verifiedAt = parseInt(sessionStorage.getItem("qrVerifiedAt") || "0");
+            if (!verifiedAt) return false;
+            const now = Date.now();
+            const valid = (now - verifiedAt) < (15 * 60 * 1000); // 15 phút
+            if (!valid) {
+                sessionStorage.removeItem("hasScannedQR");
+                sessionStorage.removeItem("qrVerifiedAt");
+            }
+            return valid;
+        }
+
+        function startCountdown() {
+            clearInterval(countdownTimer);
+            timeLeft = 15 * 60;
+            updateTimerDisplay();
+            countdownTimer = setInterval(() => {
+                timeLeft--;
+                updateTimerDisplay();
+
+                if (timeLeft <= 0) {
+                    clearInterval(countdownTimer);
+                    $("#backToTaskList").trigger("click");
+                }
+            }, 1000);
+        }
+
+        function updateTimerDisplay() {
+            $("#timeLeft").text(`Time left: ${Math.floor(timeLeft / 60)}:${(timeLeft % 60).toString().padStart(2, '0')}`);
+        }
+
+        function startQrScanner() {
+            console.log("📷 Start QR scanner...");
+        
+            $("#qr-reader").html(""); // Xóa vùng quét cũ nếu có
+        
+            const html5QrCode = new Html5Qrcode("qr-reader");
+        
+            html5QrCode.start(
+                { facingMode: "environment" }, // Camera sau
+                { fps: 10, qrbox: { width: 150, height: 150 } }, // Khoảng cách giữ cho QR code
+                qrCodeMessage => {
+                    console.log("✅ QR Code Detected:", qrCodeMessage);
+                    html5QrCode.stop();
+        
+                    if (qrCodeMessage.trim() === "Success") {
+                        console.log("✅ QR Code recognized. Starting task session...");
+                        
+                        let taskId = $("#qrModal").attr("data-task-id");
+                        if (!taskId) {
+                            Swal.fire({
+                                title: "Error!",
+                                text: "❌ Task ID is undefined.",
+                                icon: "error",
+                                customClass: {
+                                    confirmButton: 'bg-red-500 text-white px-4 py-2 rounded shadow hover:bg-red-600'
+                                },
+                                buttonsStyling: false
+                            }).then(() => {
+                                startQrScanner();
+                            });
+                            return;
+                        }
+                        startTaskSession(taskId);
+                    } else {
+                        Swal.fire({
+                            title: "Error!",
+                            text: "❌ QR Code not recognized. Please try again.",
+                            icon: "error",
+                            customClass: {
+                                confirmButton: 'bg-red-500 text-white px-4 py-2 rounded shadow hover:bg-red-600'
+                            },
+                            buttonsStyling: false
+                        }).then(() => {
+                            startQrScanner();
+                        });
+                    }
+                },
+                errorMessage => {
+                    console.warn("❌ QR Scan Error:", errorMessage);
+                }
+            ).catch(err => {
+                console.error("❌ Camera Error:", err);
+            });
+        
+            $("#qrModal").css({ display: "flex", opacity: "1", visibility: "visible" });
+        }  
+
+        function startTaskSession(taskId) {
+            console.log("🔹 Task ID nhận được từ QR:", taskId);
+            if (!taskId) {
+                Swal.fire({
+                    title: "Error!",
+                    text: "❌ Task ID is undefined.",
+                    icon: "error",
+                    customClass: {
+                        confirmButton: 'bg-red-500 text-white px-4 py-2 rounded shadow hover:bg-red-600'
+                    },
+                    buttonsStyling: false
+                }).then(() => {
+                    startQrScanner();
+                });
+                return;
+            }
+            $("#qrModal").removeClass("show").addClass("hidden")
+                .css({ display: "none", opacity: "0", visibility: "hidden" });
+            $.post(`{% url 'calendarapp:start_task_participation' %}`, {
+                task_id: taskId,
+                csrfmiddlewaretoken: '{{ csrf_token }}'
+            }).done(function (response) {
+                console.log("✅ Participation started:", response);
+                openSubTaskPanel(taskId);
+                startCountdown();
+                taskTimer = setTimeout(() => {
+                    $("#backToTaskList").trigger("click");
+                }, 900 * 1000); // 15 phút
+            }).fail(function (xhr) {
+                Swal.fire({
+                    title: "Error!",
+                    text: "❌ Error starting participation: " + xhr.responseText,
+                    icon: "error",
+                    customClass: {
+                        confirmButton: 'bg-red-500 text-white px-4 py-2 rounded shadow hover:bg-red-600'
+                    },
+                    buttonsStyling: false
+                });
+            });
+        }
+
+        $(document).on("click", ".paginate-btn", function (e) {
+            e.preventDefault();
+            let page = $(this).data("page");
+            // đổi trang cũng nên cho phép update
+            firstLoad = true;
+            loadTasks(page);
+        });
+
+        $(function () {
+            const params = new URLSearchParams(window.location.search);
+            const taskId = params.get('open_task_id');
+            const fromQR = params.get('from_qr') === "1";
+        
+            console.log("⏳ Checking task auto-open:", taskId, fromQR);
+        
+            if (taskId && fromQR) {
+                setTimeout(() => {
+                    console.log("✅ Call openSubTaskPanel with ID:", taskId);
+                    openSubTaskPanel(taskId);
+                    startTaskSession(taskId);
+                }, 1500);
+            }
+        });
+    });
+</script>
+{% endblock content %}

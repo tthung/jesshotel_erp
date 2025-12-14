@@ -1,0 +1,489 @@
+{% extends 'layouts/base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="w-full px-6 py-6 mx-auto">
+    <!-- cards row 4 -->
+    <div class="flex flex-wrap my-6 -mx-3">
+        <!-- card 1 -->
+        <div class="w-full max-w-full px-3 mt-0 mb-6 md:mb-0 md:flex-none lg:flex-none">
+            <div class="border-black/12.5 shadow-soft-xl relative flex min-w-0 flex-col break-words rounded-2xl border-0 border-solid bg-white bg-clip-border">
+                <div class="border-black/12.5 mb-0 rounded-t-2xl border-b-0 border-solid bg-white p-6 pb-0">
+                    <div class="flex flex-wrap mt-0 -mx-3">
+                        <div class="flex-none max-w-full px-3 mt-0 lg:flex-none">
+                            <h2 class="text-2xl font-semibold">Clients List</h2>
+                            <div class="flex space-x-4">
+                                <div class="w-30 px-1">
+                                    <button id="updateClientsBtn" class="inline-block w-full px-6 py-3 font-bold text-center text-white uppercase align-middle transition-all bg-transparent border-0 rounded-lg cursor-pointer shadow-soft-md bg-x-25 bg-150 leading-pro text-xs ease-soft-in tracking-tight-soft bg-gradient-to-tl from-green-600 to-cyan-400 hover:scale-102 hover:shadow-soft-xs active:opacity-85">Update</button>
+                                </div>
+                                <form method="GET" action="" class="px-4">
+                                    <div class="flex">
+                                        <input type="text" name="search" placeholder="Search by ID or Name" value="{{ search_query }}" class="border px-4 py-2 rounded">
+                                        <div class="w-30 px-1">
+                                            <button type="submit" class="inline-block w-full px-6 py-3 font-bold text-center text-white uppercase align-middle transition-all bg-transparent border-0 rounded-lg cursor-pointer shadow-soft-md bg-x-25 bg-150 leading-pro text-xs ease-soft-in tracking-tight-soft bg-gradient-to-tl from-slate-600 to-cyan-400 hover:scale-102 hover:shadow-soft-xs active:opacity-85">Search</button>
+                                        </div>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="flex-auto p-6 px-0 pb-2">
+                    <div class="overflow-x-auto bg-white shadow-md rounded-lg">
+                        <table class="items-center w-full mb-0 align-top border-gray-200 text-slate-500 border-collapse">
+                            <thead class="align-bottom">
+                                <tr>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Client ID</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Name</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Tax Number</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Postal Code</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">City</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Street</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">First Name</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Last Name</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Country</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Email</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Phone</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">WWW</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Fax</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Created At</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Updated At</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Street Number</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Kind</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Bank</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Bank Account</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Bank Account ID</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Shortcut</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Note</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Referrer</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Token</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">FUID</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Fname</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Femail</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Department ID</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Import ID</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Discount</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Payment To Kind</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Category ID</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Use Delivery Address</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Delivery Address</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Person</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Panel User ID</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Use Mass Payment</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Mass Payment Code</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">External ID</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Company</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Title</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Mobile Phone</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Register Number</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Tax No Check</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Attachments Count</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Default Payment Type</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Tax No Kind</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Accounting ID</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Disabled Auto Reminders</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Buyer ID</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Price List ID</th>
+                                    <th class="border px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Panel URL</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for client in clients %} 
+                                    <tr class="cursor-pointer hover:bg-gray-100 border-collapse">
+                                        <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                            <div class="flex flex-col justify-center">
+                                                <h6 class="mb-0 leading-normal text-sm">
+                                                    <a href="{% url 'api:fakturownia_client_products_statistics_view' %}?client_id={{ client.id }}"
+                                                        target="_blank"
+                                                        class="text-blue-600 hover:text-blue-800 underline">
+                                                        {{ client.id }}
+                                                    </a>
+                                                </h6>
+                                            </div>
+                                        </td>
+                                        <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                            <div class="flex flex-col justify-center">
+                                                <h6 class="mb-0 leading-normal text-sm">{{ client.name }}</h6>
+                                            </div>
+                                        </td>
+                                        <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                            <div class="flex flex-col justify-center">
+                                                <h6 class="mb-0 leading-normal text-sm">{{ client.tax_no }}</h6>
+                                            </div>
+                                        </td>
+                                        <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                            <div class="flex flex-col justify-center">
+                                                <h6 class="mb-0 leading-normal text-sm">{{ client.post_code }}</h6>
+                                            </div>
+                                        </td>
+                                        <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                            <div class="flex flex-col justify-center">
+                                                <h6 class="mb-0 leading-normal text-sm">{{ client.city }}</h6>
+                                            </div>
+                                        </td>
+                                        <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                            <div class="flex flex-col justify-center">
+                                                <h6 class="mb-0 leading-normal text-sm">{{ client.street }}</h6>
+                                            </div>
+                                        </td>
+                                        <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                            <div class="flex flex-col justify-center">
+                                                <h6 class="mb-0 leading-normal text-sm">{{ client.first_name }}</h6>
+                                            </div>
+                                        </td>
+                                        <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                            <div class="flex flex-col justify-center">
+                                                <h6 class="mb-0 leading-normal text-sm">{{ client.last_name }}</h6>
+                                            </div>
+                                        </td>
+                                        <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                            <div class="flex flex-col justify-center">
+                                                <h6 class="mb-0 leading-normal text-sm">{{ client.country }}</h6>
+                                            </div>
+                                        </td>
+                                        <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                            <div class="flex flex-col justify-center">
+                                                <h6 class="mb-0 leading-normal text-sm">{{ client.email }}</h6>
+                                            </div>
+                                        </td>
+                                        <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                            <div class="flex flex-col justify-center">
+                                                <h6 class="mb-0 leading-normal text-sm">{{ client.phone }}</h6>
+                                            </div>
+                                        </td>
+                                        <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                            <div class="flex flex-col justify-center">
+                                                <h6 class="mb-0 leading-normal text-sm">{{ client.www }}</h6>
+                                            </div>
+                                        </td>
+                                        <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                            <div class="flex flex-col justify-center">
+                                                <h6 class="mb-0 leading-normal text-sm">{{ client.fax }}</h6>
+                                            </div>
+                                        </td>
+                                        <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                            <div class="flex flex-col justify-center">
+                                                <h6 class="mb-0 leading-normal text-sm">{{ client.created_at|date:"d/m/Y H:i:s" }}</h6>
+                                            </div>
+                                        </td>
+                                        <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                            <div class="flex flex-col justify-center">
+                                                <h6 class="mb-0 leading-normal text-sm">{{ client.updated_at|date:"d/m/Y H:i:s" }}</h6>
+                                            </div>
+                                        </td>
+                                        <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                            <div class="flex flex-col justify-center">
+                                                <h6 class="mb-0 leading-normal text-sm">{{ client.street_no }}</h6>
+                                            </div>
+                                        </td>
+                                        <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                            <div class="flex flex-col justify-center">
+                                                <h6 class="mb-0 leading-normal text-sm">{{ client.kind }}</h6>
+                                            </div>
+                                        </td>
+                                        <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                            <div class="flex flex-col justify-center">
+                                                <h6 class="mb-0 leading-normal text-sm">{{ client.bank }}</h6>
+                                            </div>
+                                        </td>
+                                        <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                            <div class="flex flex-col justify-center">
+                                                <h6 class="mb-0 leading-normal text-sm">{{ client.bank_account }}</h6>
+                                            </div>
+                                        </td>
+                                        <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                            <div class="flex flex-col justify-center">
+                                                <h6 class="mb-0 leading-normal text-sm">{{ client.bank_account_id }}</h6>
+                                            </div>
+                                        </td>
+                                        <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                            <div class="flex flex-col justify-center">
+                                                <h6 class="mb-0 leading-normal text-sm">{{ client.shortcut }}</h6>
+                                            </div>
+                                        </td>
+                                        <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                            <div class="flex flex-col justify-center">
+                                                <h6 class="mb-0 leading-normal text-sm">{{ client.note }}</h6>
+                                            </div>
+                                        </td>
+                                        <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                            <div class="flex flex-col justify-center">
+                                                <h6 class="mb-0 leading-normal text-sm">{{ client.referrer }}</h6>
+                                            </div>
+                                        </td>
+                                        <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                            <div class="flex flex-col justify-center">
+                                                <h6 class="mb-0 leading-normal text-sm">{{ client.token }}</h6>
+                                            </div>
+                                        </td>
+                                        <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                            <div class="flex flex-col justify-center">
+                                                <h6 class="mb-0 leading-normal text-sm">{{ client.fuid }}</h6>
+                                            </div>
+                                        </td>
+                                        <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                            <div class="flex flex-col justify-center">
+                                                <h6 class="mb-0 leading-normal text-sm">{{ client.fname }}</h6>
+                                            </div>
+                                        </td>
+                                        <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                            <div class="flex flex-col justify-center">
+                                                <h6 class="mb-0 leading-normal text-sm">{{ client.femail }}</h6>
+                                            </div>
+                                        </td>
+                                        <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                            <div class="flex flex-col justify-center">
+                                                <h6 class="mb-0 leading-normal text-sm">{{ client.department_id }}</h6>
+                                            </div>
+                                        </td>
+                                        <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                            <div class="flex flex-col justify-center">
+                                                <h6 class="mb-0 leading-normal text-sm">{{ client.import_id }}</h6>
+                                            </div>
+                                        </td>
+                                        <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                            <div class="flex flex-col justify-center">
+                                                <h6 class="mb-0 leading-normal text-sm">{{ client.discount }}</h6>
+                                            </div>
+                                        </td>
+                                        <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                            <div class="flex flex-col justify-center">
+                                                <h6 class="mb-0 leading-normal text-sm">{{ client.payment_to_kind }}</h6>
+                                            </div>
+                                        </td>
+                                        <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                            <div class="flex flex-col justify-center">
+                                                <h6 class="mb-0 leading-normal text-sm">{{ client.category_id }}</h6>
+                                            </div>
+                                        </td>
+                                        <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                            <div class="flex flex-col justify-center">
+                                                <h6 class="mb-0 leading-normal text-sm">{{ client.use_delivery_address }}</h6>
+                                            </div>
+                                        </td>
+                                        <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                            <div class="flex flex-col justify-center">
+                                                <h6 class="mb-0 leading-normal text-sm">{{ client.delivery_address }}</h6>
+                                            </div>
+                                        </td>
+                                        <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                            <div class="flex flex-col justify-center">
+                                                <h6 class="mb-0 leading-normal text-sm">{{ client.person }}</h6>
+                                            </div>
+                                        </td>
+                                        <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                            <div class="flex flex-col justify-center">
+                                                <h6 class="mb-0 leading-normal text-sm">{{ client.panel_user_id }}</h6>
+                                            </div>
+                                        </td>
+                                        <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                            <div class="flex flex-col justify-center">
+                                                <h6 class="mb-0 leading-normal text-sm">{{ client.use_mass_payment }}</h6>
+                                            </div>
+                                        </td>
+                                        <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                            <div class="flex flex-col justify-center">
+                                                <h6 class="mb-0 leading-normal text-sm">{{ client.mass_payment_code }}</h6>
+                                            </div>
+                                        </td>
+                                        <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                            <div class="flex flex-col justify-center">
+                                                <h6 class="mb-0 leading-normal text-sm">{{ client.external_id }}</h6>
+                                            </div>
+                                        </td>
+                                        <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                            <div class="flex flex-col justify-center">
+                                                <h6 class="mb-0 leading-normal text-sm">{{ client.company }}</h6>
+                                            </div>
+                                        </td>
+                                        <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                            <div class="flex flex-col justify-center">
+                                                <h6 class="mb-0 leading-normal text-sm">{{ client.title }}</h6>
+                                            </div>
+                                        </td>
+                                        <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                            <div class="flex flex-col justify-center">
+                                                <h6 class="mb-0 leading-normal text-sm">{{ client.mobile_phone }}</h6>
+                                            </div>
+                                        </td>
+                                        <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                            <div class="flex flex-col justify-center">
+                                                <h6 class="mb-0 leading-normal text-sm">{{ client.register_number }}</h6>
+                                            </div>
+                                        </td>
+                                        <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                            <div class="flex flex-col justify-center">
+                                                <h6 class="mb-0 leading-normal text-sm">{{ client.tax_no_check }}</h6>
+                                            </div>
+                                        </td>
+                                        <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                            <div class="flex flex-col justify-center">
+                                                <h6 class="mb-0 leading-normal text-sm">{{ client.attachments_count }}</h6>
+                                            </div>
+                                        </td>
+                                        <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                            <div class="flex flex-col justify-center">
+                                                <h6 class="mb-0 leading-normal text-sm">{{ client.default_payment_type }}</h6>
+                                            </div>
+                                        </td>
+                                        <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                            <div class="flex flex-col justify-center">
+                                                <h6 class="mb-0 leading-normal text-sm">{{ client.tax_no_kind }}</h6>
+                                            </div>
+                                        </td>
+                                        <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                            <div class="flex flex-col justify-center">
+                                                <h6 class="mb-0 leading-normal text-sm">{{ client.accounting_id }}</h6>
+                                            </div>
+                                        </td>
+                                        <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                            <div class="flex flex-col justify-center">
+                                                <h6 class="mb-0 leading-normal text-sm">{{ client.disable_auto_reminders }}</h6>
+                                            </div>
+                                        </td>
+                                        <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                            <div class="flex flex-col justify-center">
+                                                <h6 class="mb-0 leading-normal text-sm">{{ client.buyer_id }}</h6>
+                                            </div>
+                                        </td>
+                                        <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                            <div class="flex flex-col justify-center">
+                                                <h6 class="mb-0 leading-normal text-sm">{{ client.price_list_id }}</h6>
+                                            </div>
+                                        </td>
+                                        <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap border">
+                                            <div class="flex flex-col justify-center">
+                                                <a href="{{ client.panel_url }}" target="_blank">
+                                                    <h6 class="mb-0 leading-normal text-sm text-blue-600 hover:text-blue-800 underline">{{ client.panel_url }}</h6>
+                                                </a>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                {% empty %}
+                                    <tr>
+                                        <td colspan="60" class="border border-gray-300 px-4 py-2 text-center text-gray-500">No invoice positions available</td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                        <!-- Phân trang -->
+                        <div class="mt-4">
+                            {% if clients.has_previous %}
+                                <a href="?page=1&search={{ search_query }}" class="px-3 py-1 border">First</a>
+                                <a href="?page={{ clients.previous_page_number }}&search={{ search_query }}" class="px-3 py-1 border">Previous</a>
+                            {% endif %}
+
+                            <span class="px-3 py-1 border">Page {{ clients.number }} / {{ clients.paginator.num_pages }}</span>
+
+                            {% if clients.has_next %}
+                                <a href="?page={{ clients.next_page_number }}&search={{ search_query }}" class="px-3 py-1 border">Next</a>
+                                <a href="?page={{ clients.paginator.num_pages }}&search={{ search_query }}" class="px-3 py-1 border">Last</a>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% include 'includes/footer.html' %}
+    <!-- Modal Edit Event -->
+    <div id="loadingModal" class="fixed inset-0 hidden flex items-center justify-center bg-white bg-opacity-50 z-50">
+        <div class="border-black/12.5 shadow-soft-xl relative flex min-w-0 flex-col break-words rounded-2xl border-0 border-solid bg-white bg-clip-border p-6">
+            <div class="flex flex-row items-center space-x-4">
+                <!-- Spinner -->
+                <div class="w-12 h-12 rounded-full border-4 border-solid border-green-500 border-t-transparent animate-spin"></div>
+                <!-- Text -->
+                <span class="text-lg font-semibold text-gray-700 px-4">Updating Clients...</span>
+            </div>
+        </div>
+    </div>
+    <!-- End Pop-up View for Edit -->    
+</div>
+<script>
+    document.getElementById("updateClientsBtn").addEventListener("click", function () {
+        document.getElementById("loadingModal").classList.remove("hidden");
+        fetch(`{% url 'api:fetch_all_fakturownia_clients' %}`, {
+            method: "GET",
+            headers: { "X-CSRFToken": "{{ csrf_token }}" }
+        })
+        .then(response => response.json())
+        .then(data => {
+            Swal.fire({
+                title: "Success!",
+                text: "Successfully: " + data.message,
+                icon: "success",
+                customClass: {
+                    confirmButton: 'bg-teal-500 text-white px-4 py-2 rounded shadow hover:bg-teal-600'
+                },
+                buttonsStyling: false
+            }).then(() => {
+                location.reload();
+            });
+        })
+        .catch(error => {
+            Swal.fire({
+                title: "Error!",
+                text: "Error updating clients: " + error.message,
+                icon: "error",
+                customClass: {
+                    confirmButton: 'bg-red-500 text-white px-4 py-2 rounded shadow hover:bg-red-600'
+                },
+                buttonsStyling: false
+            });
+        })
+        .finally(() => {
+            document.getElementById("loadingModal").classList.add("hidden");
+        });
+    });
+
+    document.getElementById("updateByIdBtn").addEventListener("click", function (e) {
+        e.preventDefault();
+        const clientId = document.getElementById("client_id_input").value.trim();
+        if (!clientId) {
+            Swal.fire({
+                title: "Error!",
+                text: "Please enter a client ID",
+                icon: "error",
+                customClass: {
+                    confirmButton: 'bg-red-500 text-white px-4 py-2 rounded shadow hover:bg-red-600'
+                },
+                buttonsStyling: false
+            });
+            return;
+        }
+        document.getElementById("loadingModal").classList.remove("hidden");
+        fetch(`{% url 'api:fetch_all_fakturownia_clients' %}?client_id=${clientId}`, {
+            method: "GET",
+            headers: { "X-CSRFToken": "{{ csrf_token }}" }
+        })
+        .then(response => response.json())
+        .then(data => {
+            Swal.fire({
+                title: "Success!",
+                text: "Successfully: " + data.message,
+                icon: "success",
+                customClass: {
+                    confirmButton: 'bg-teal-500 text-white px-4 py-2 rounded shadow hover:bg-teal-600'
+                },
+                buttonsStyling: false
+            }).then(() => {
+                location.reload();
+            });
+        })
+        .catch(error => {
+            Swal.fire({
+                title: "Error!",
+                text: "Error updating clients: " + error.message,
+                icon: "error",
+                customClass: {
+                    confirmButton: 'bg-red-500 text-white px-4 py-2 rounded shadow hover:bg-red-600'
+                },
+                buttonsStyling: false
+            });
+        })
+        .finally(() => {
+            document.getElementById("loadingModal").classList.add("hidden");
+        });
+    });
+</script> 
+{% endblock content %}

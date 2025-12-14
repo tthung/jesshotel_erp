@@ -1,0 +1,407 @@
+{% load i18n static admin_soft %}
+
+<ul class="flex flex-col pl-0 mb-0">
+{% if request.user.is_authenticated %}
+
+  <li class="w-full mt-4">
+    <h6 class="pl-6 ml-2 font-bold leading-tight uppercase text-xs opacity-60 bg-gray-200 rounded-lg ">Home</h6>
+  </li>
+
+  {% if request.user.is_superuser or request.user.is_manager %}
+  <li class="mt-0.5 w-full">
+    <a class="py-2.7 text-sm ease-nav-brand my-0 mx-4 flex items-center whitespace-nowrap px-4 transition-colors hover:bg-gray-200 rounded-lg {% if 'dashboard' in segment %}shadow-soft-xl rounded-lg bg-white font-semibold text-slate-700{% endif %}" href="{% url 'information:dashboard' %}">
+      <div class="{% if 'dashboard' in segment %}bg-gradient-to-tl from-green-600 to-cyan-400 bg-icon{% endif %} shadow-soft-2xl mr-2 flex h-8 w-8 items-center justify-center rounded-lg bg-white bg-center stroke-0 text-center xl:p-2.5">
+        <i class="fa-duotone fa-solid fa-chart-line"></i>
+      </div>
+      <span class="ml-1 duration-300 opacity-100 pointer-events-none ease-soft">Dashboard</span>
+    </a>
+  </li>
+  {% endif %}
+
+  <li class="mt-0.5 w-full">
+    <a class="py-2.7 text-sm ease-nav-brand my-0 mx-4 flex items-center whitespace-nowrap px-4 transition-colors hover:bg-gray-200 rounded-lg {% if 'home' in segment %}shadow-soft-xl rounded-lg bg-white font-semibold text-slate-700{% endif %}" href="{% url 'dashboard' %}">
+      <div class="{% if 'home' in segment %}bg-gradient-to-tl from-green-600 to-cyan-400 bg-icon{% endif %} shadow-soft-2xl mr-2 flex h-8 w-8 items-center justify-center rounded-lg bg-white bg-center stroke-0 text-center xl:p-2.5">
+        <i class="fa-duotone fa-solid fa-house"></i>
+      </div>
+      <span class="ml-1 duration-300 opacity-100 pointer-events-none ease-soft">Home</span>
+    </a>
+  </li>
+
+  <li class="w-full mt-4">
+    <h6 class="pl-6 ml-2 font-bold leading-tight uppercase text-xs opacity-60 bg-gray-200 rounded-lg">Kanban</h6>
+  </li>
+
+  <li class="mt-0.5 w-full">
+    <a class="py-2.7 text-sm ease-nav-brand my-0 mx-4 flex items-center whitespace-nowrap px-4 transition-colors hover:bg-gray-200 rounded-lg {% if 'kanban' in segment %}shadow-soft-xl rounded-lg bg-white font-semibold text-slate-700{% endif %}" href="{% url 'kanban:board_default' %}">
+      <div class="{% if 'kanban' in segment %}bg-gradient-to-tl from-green-600 to-cyan-400 bg-icon{% endif %} shadow-soft-2xl mr-2 flex h-8 w-8 items-center justify-center rounded-lg bg-white bg-center stroke-0 text-center xl:p-2.5">
+        <i class="fa-duotone fa-solid fa-columns-3"></i>
+      </div>
+      <span class="ml-1 duration-300 opacity-100 pointer-events-none ease-soft">Board</span>
+    </a>
+  </li>
+
+  <li class="w-full mt-4">
+    <h6 class="pl-6 ml-2 font-bold leading-tight uppercase text-xs opacity-60 bg-gray-200 rounded-lg">Purchase</h6>
+  </li>
+
+  <li class="mt-0.5 w-full">
+    <a class="py-2.7 text-sm ease-nav-brand my-0 mx-4 flex items-center whitespace-nowrap px-4 transition-colors hover:bg-gray-200 rounded-lg {% if 'pr_list_view' in segment %}shadow-soft-xl rounded-lg bg-white font-semibold text-slate-700{% endif %}" href="{% url 'api:pr_list_view' %}">
+      <div class="{% if 'pr_list_view' in segment %}bg-gradient-to-tl from-green-600 to-cyan-400 bg-icon{% endif %} shadow-soft-2xl mr-2 flex h-8 w-8 items-center justify-center rounded-lg bg-white bg-center stroke-0 text-center xl:p-2.5">
+        <i class="fa-duotone fa-solid fa-columns-3"></i>
+      </div>
+      <span class="ml-1 duration-300 opacity-100 pointer-events-none ease-soft">Purchase Request</span>
+    </a>
+  </li>
+
+  <li class="w-full mt-4">
+    <h6 class="pl-6 ml-2 font-bold leading-tight uppercase text-xs opacity-60 bg-gray-200 rounded-lg ">Cleaning Control</h6>
+  </li>
+  {%if request.user.is_manager or request.user.is_superuser %}
+  <li class="mt-0.5 w-full">
+    <a class="py-2.7 text-sm ease-nav-brand my-0 mx-4 flex items-center whitespace-nowrap px-4 transition-colors hover:bg-gray-200 rounded-lg {% if 'location_point' in segment %}shadow-soft-xl rounded-lg bg-white font-semibold text-slate-700{% endif %}" href="{% url 'calendarapp:location_point' %}">
+      <div class="{% if 'location_point' in segment %}bg-gradient-to-tl from-green-600 to-cyan-400 bg-icon{% endif %} shadow-soft-2xl mr-2 flex h-8 w-8 items-center justify-center rounded-lg bg-white bg-center stroke-0 text-center xl:p-2.5">
+        <i class="fa-duotone fa-solid fa-location-check"></i>
+      </div>
+      <span class="ml-1 duration-300 opacity-100 pointer-events-none ease-soft">Location Point</span>
+    </a>
+  </li>
+
+  <li class="mt-0.5 w-full">
+    <a class="py-2.7 text-sm ease-nav-brand my-0 mx-4 flex items-center whitespace-nowrap px-4 transition-colors hover:bg-gray-200 rounded-lg {% if 'area_clean' in segment %}shadow-soft-xl rounded-lg bg-white font-semibold text-slate-700{% endif %}" href="{% url 'information:area_clean' %}">
+      <div class="{% if 'area_clean' in segment %}bg-gradient-to-tl from-green-600 to-cyan-400 bg-icon{% endif %} shadow-soft-2xl mr-2 flex h-8 w-8 items-center justify-center rounded-lg bg-white bg-center stroke-0 text-center xl:p-2.5">
+        <i class="fa-duotone fa-solid fa-map-location-dot"></i>
+      </div>
+      <span class="ml-1 duration-300 opacity-100 pointer-events-none ease-soft">Area Clean</span>
+    </a>
+  </li>
+
+  <li class="mt-0.5 w-full">
+    <a class="py-2.7 text-sm ease-nav-brand my-0 mx-4 flex items-center whitespace-nowrap px-4 transition-colors hover:bg-gray-200 rounded-lg {% if 'room_clean' in segment %}shadow-soft-xl rounded-lg bg-white font-semibold text-slate-700{% endif %}" href="{% url 'information:room_clean' %}">
+      <div class="{% if 'room_clean' in segment %}bg-gradient-to-tl from-green-600 to-cyan-400 bg-icon{% endif %} shadow-soft-2xl mr-2 flex h-8 w-8 items-center justify-center rounded-lg bg-white bg-center stroke-0 text-center xl:p-2.5">
+        <i class="fa-duotone fa-solid fa-door-open"></i>
+      </div>
+      <span class="ml-1 duration-300 opacity-100 pointer-events-none ease-soft">Room Clean</span>
+    </a>
+  </li>
+  {% endif %}
+  <li class="mt-0.5 w-full">
+    <a class="py-2.7 text-sm ease-nav-brand my-0 mx-4 flex items-center whitespace-nowrap px-4 transition-colors hover:bg-gray-200 rounded-lg {% if 'cleaning_control' in segment %}shadow-soft-xl rounded-lg bg-white font-semibold text-slate-700{% endif %}" href="{% url 'information:cleaning_control' %}">
+      <div class="{% if 'cleaning_control' in segment %}bg-gradient-to-tl from-green-600 to-cyan-400 bg-icon{% endif %} shadow-soft-2xl mr-2 flex h-8 w-8 items-center justify-center rounded-lg bg-white bg-center stroke-0 text-center xl:p-2.5">
+        <i class="fa-duotone fa-solid fa-clipboard-list-check"></i>
+      </div>
+      <span class="ml-1 duration-300 opacity-100 pointer-events-none ease-soft">Cleaning Control</span>
+    </a>
+  </li>
+
+  <li class="w-full mt-4">
+    <h6 class="pl-6 ml-2 font-bold leading-tight uppercase text-xs opacity-60 bg-gray-200 rounded-lg">Shifts</h6>
+  </li>
+  {% if request.user.is_manager %}
+  <li class="mt-0.5 w-full">
+    <a class="py-2.7 text-sm ease-nav-brand my-0 mx-4 flex items-center whitespace-nowrap px-4 transition-colors hover:bg-gray-200 rounded-lg {% if 'shift_template' in segment %}shadow-soft-xl rounded-lg bg-white font-semibold text-slate-700{% endif %}" href="{% url 'calendarapp:shift_template' %}">
+      <div class="{% if 'shift_template' in segment %}bg-gradient-to-tl from-green-600 to-cyan-400 bg-icon{% endif %} shadow-soft-2xl mr-2 flex h-8 w-8 items-center justify-center rounded-lg bg-white bg-center stroke-0 text-center xl:p-2.5">
+        <i class="fa-duotone fa-solid fa-clipboard-check"></i>
+      </div>
+      <span class="ml-1 duration-300 opacity-100 pointer-events-none ease-soft">Shifts Template</span>
+    </a>
+  </li>
+  <li class="mt-0.5 w-full">
+    <a class="py-2.7 text-sm ease-nav-brand my-0 mx-4 flex items-center whitespace-nowrap px-4 transition-colors hover:bg-gray-200 rounded-lg {% if 'pending_approve' in segment %}shadow-soft-xl rounded-lg bg-white font-semibold text-slate-700{% endif %}" href="{% url 'checktime:pending_approve' %}">
+      <div class="{% if 'pending_approve' in segment %}bg-gradient-to-tl from-green-600 to-cyan-400 bg-icon{% endif %} shadow-soft-2xl mr-2 flex h-8 w-8 items-center justify-center rounded-lg bg-white bg-center stroke-0 text-center xl:p-2.5">
+        <i class="fa-duotone fa-solid fa-ballot-check"></i>
+      </div>
+      <span class="ml-1 duration-300 opacity-100 pointer-events-none ease-soft">Pending Approval</span>
+    </a>
+  </li>
+  {% endif %}
+
+  <li class="mt-0.5 w-full">
+    <a class="py-2.7 text-sm ease-nav-brand my-0 mx-4 flex items-center whitespace-nowrap px-4 transition-colors hover:bg-gray-200 rounded-lg {% if 'calendar' in segment %}shadow-soft-xl rounded-lg bg-white font-semibold text-slate-700{% endif %}" href="{% url 'calendarapp:calendar' %}">
+      <div class="{% if 'calendar' in segment %}bg-gradient-to-tl from-green-600 to-cyan-400 bg-icon{% endif %} shadow-soft-2xl mr-2 flex h-8 w-8 items-center justify-center rounded-lg bg-white bg-center stroke-0 text-center xl:p-2.5">
+        <i class="fa-duotone fa-solid fa-calendar-circle-plus"></i>
+      </div>
+      <span class="ml-1 duration-300 opacity-100 pointer-events-none ease-soft">Calendar</span>
+    </a>
+  </li>
+
+  <li class="mt-0.5 w-full">
+    <a class="py-2.7 text-sm ease-nav-brand my-0 mx-4 flex items-center whitespace-nowrap px-4 transition-colors hover:bg-gray-200 rounded-lg {% if 'working_hours' in segment %}shadow-soft-xl rounded-lg bg-white font-semibold text-slate-700{% endif %}" href="{% url 'checktime:working_hours' %}">
+      <div class="{% if 'working_hours' in segment %}bg-gradient-to-tl from-green-600 to-cyan-400 bg-icon{% endif %} shadow-soft-2xl mr-2 flex h-8 w-8 items-center justify-center rounded-lg bg-white bg-center stroke-0 text-center xl:p-2.5">
+        <i class="fa-duotone fa-solid fa-business-time"></i>
+      </div>
+      <span class="ml-1 duration-300 opacity-100 pointer-events-none ease-soft">Working Hours</span>
+    </a>
+  </li>
+
+  <li class="w-full mt-4">
+    <h6 class="pl-6 ml-2 font-bold leading-tight uppercase text-xs opacity-60 bg-gray-200 rounded-lg">Task</h6>
+  </li>
+
+  {% if request.user.is_manager %}
+  <li class="mt-0.5 w-full">
+    <a class="py-2.7 text-sm ease-nav-brand my-0 mx-4 flex items-center whitespace-nowrap px-4 transition-colors hover:bg-gray-200 rounded-lg {% if 'task_area' in segment %}shadow-soft-xl rounded-lg bg-white font-semibold text-slate-700{% endif %}" href="{% url 'calendarapp:task_area' %}">
+      <div class="{% if 'task_area' in segment %}bg-gradient-to-tl from-green-600 to-cyan-400 bg-icon{% endif %} shadow-soft-2xl mr-2 flex h-8 w-8 items-center justify-center rounded-lg bg-white bg-center stroke-0 text-center xl:p-2.5">
+        <i class="fa-duotone fa-solid fa-list-radio"></i>
+      </div>
+      <span class="ml-1 duration-300 opacity-100 pointer-events-none ease-soft">Tasks Area</span>
+    </a>
+  </li>
+  <li class="mt-0.5 w-full">
+    <a class="py-2.7 text-sm ease-nav-brand my-0 mx-4 flex items-center whitespace-nowrap px-4 transition-colors hover:bg-gray-200 rounded-lg {% if 'task_type' in segment %}shadow-soft-xl rounded-lg bg-white font-semibold text-slate-700{% endif %}" href="{% url 'calendarapp:task_type' %}">
+      <div class="{% if 'task_type' in segment %}bg-gradient-to-tl from-green-600 to-cyan-400 bg-icon{% endif %} shadow-soft-2xl mr-2 flex h-8 w-8 items-center justify-center rounded-lg bg-white bg-center stroke-0 text-center xl:p-2.5">
+        <i class="fa-duotone fa-solid fa-list-timeline"></i>
+      </div>
+      <span class="ml-1 duration-300 opacity-100 pointer-events-none ease-soft">Tasks Type</span>
+    </a>
+  </li>
+  <li class="mt-0.5 w-full">
+    <a class="py-2.7 text-sm ease-nav-brand my-0 mx-4 flex items-center whitespace-nowrap px-4 transition-colors hover:bg-gray-200 rounded-lg {% if 'task_template' in segment %}shadow-soft-xl rounded-lg bg-white font-semibold text-slate-700{% endif %}" href="{% url 'calendarapp:task_template' %}">
+      <div class="{% if 'task_template' in segment %}bg-gradient-to-tl from-green-600 to-cyan-400 bg-icon{% endif %} shadow-soft-2xl mr-2 flex h-8 w-8 items-center justify-center rounded-lg bg-white bg-center stroke-0 text-center xl:p-2.5">
+        <i class="fa-duotone fa-solid fa-list-tree"></i>
+      </div>
+      <span class="ml-1 duration-300 opacity-100 pointer-events-none ease-soft">Tasks Template</span>
+    </a>
+  </li>
+  <li class="mt-0.5 w-full">
+    <a class="py-2.7 text-sm ease-nav-brand my-0 mx-4 flex items-center whitespace-nowrap px-4 transition-colors hover:bg-gray-200 rounded-lg {% if 'task_master' in segment %}shadow-soft-xl rounded-lg bg-white font-semibold text-slate-700{% endif %}" href="{% url 'calendarapp:task_master' %}">
+      <div class="{% if 'task_master' in segment %}bg-gradient-to-tl from-green-600 to-cyan-400 bg-icon{% endif %} shadow-soft-2xl mr-2 flex h-8 w-8 items-center justify-center rounded-lg bg-white bg-center stroke-0 text-center xl:p-2.5">
+        <i class="fa-duotone fa-solid fa-list"></i>
+      </div>
+      <span class="ml-1 duration-300 opacity-100 pointer-events-none ease-soft">Task Master</span>
+    </a>
+  </li>
+  {% endif %}
+
+  <li class="mt-0.5 w-full">
+    <a class="py-2.7 text-sm ease-nav-brand my-0 mx-4 flex items-center whitespace-nowrap px-4 transition-colors hover:bg-gray-200 rounded-lg {% if 'task_management' in segment %}shadow-soft-xl rounded-lg bg-white font-semibold text-slate-700{% endif %}" href="{% url 'calendarapp:task_management' %}">
+      <div class="{% if 'task_management' in segment %}bg-gradient-to-tl from-green-600 to-cyan-400 bg-icon{% endif %} shadow-soft-2xl mr-2 flex h-8 w-8 items-center justify-center rounded-lg bg-white bg-center stroke-0 text-center xl:p-2.5">
+        <i class="fa-duotone fa-solid fa-list-check"></i>
+      </div>
+      <span class="ml-1 duration-300 opacity-100 pointer-events-none ease-soft">Task Management</span>
+    </a>
+  </li>
+
+  {% if request.user.is_superuser %}
+
+  <li class="w-full mt-4">
+    <h6 class="pl-6 ml-2 font-bold leading-tight uppercase text-xs opacity-60 bg-gray-200 rounded-lg">API</h6>
+  </li>
+
+  <li class="mt-0.5 w-full">
+    <a class="py-2.7 text-sm ease-nav-brand my-0 mx-4 flex items-center whitespace-nowrap px-4 transition-colors hover:bg-gray-200 rounded-lg {% if 'api_config' in segment %}shadow-soft-xl rounded-lg bg-white font-semibold text-slate-700{% endif %}" href="{% url 'api:api_config_view' %}">
+      <div class="{% if 'api_config' in segment %}bg-gradient-to-tl from-green-600 to-cyan-400 bg-icon{% endif %} shadow-soft-2xl mr-2 flex h-8 w-8 items-center justify-center rounded-lg bg-white bg-center stroke-0 text-center xl:p-2.5">
+        <i class="fa-duotone fa-solid fa-webhook"></i>
+      </div>
+      <span class="ml-1 duration-300 opacity-100 pointer-events-none ease-soft">API Config</span>
+    </a>
+  </li>
+
+  <li class="mt-0.5 w-full">
+    <a class="py-2.7 text-sm ease-nav-brand my-0 mx-4 flex items-center whitespace-nowrap px-4 transition-colors hover:bg-gray-200 rounded-lg {% if 'link_warehouse' in segment %}shadow-soft-xl rounded-lg bg-white font-semibold text-slate-700{% endif %}" href="{% url 'api:link_warehouse_views' %}">
+      <div class="{% if 'link_warehouse' in segment %}bg-gradient-to-tl from-green-600 to-cyan-400 bg-icon{% endif %} shadow-soft-2xl mr-2 flex h-8 w-8 items-center justify-center rounded-lg bg-white bg-center stroke-0 text-center xl:p-2.5">
+        <i class="fa-duotone fa-solid fa-link"></i>
+      </div>
+      <span class="ml-1 duration-300 opacity-100 pointer-events-none ease-soft">Link Warehouse</span>
+    </a>
+  </li>
+
+  <li class="w-full mt-4">
+    <h6 class="pl-6 ml-2 font-bold leading-tight uppercase text-xs opacity-60 bg-gray-200 rounded-lg">Dotykacka</h6>
+  </li>
+
+  <li class="mt-0.5 w-full">
+    <a class="py-2.7 text-sm ease-nav-brand my-0 mx-4 flex items-center whitespace-nowrap px-4 transition-colors hover:bg-gray-200 rounded-lg {% if 'dotykacka_orders' in segment %}shadow-soft-xl rounded-lg bg-white font-semibold text-slate-700{% endif %}" href="{% url 'api:dotykacka_orders_view' %}">
+      <div class="{% if 'dotykacka_orders' in segment %}bg-gradient-to-tl from-green-600 to-cyan-400 bg-icon{% endif %} shadow-soft-2xl mr-2 flex h-8 w-8 items-center justify-center rounded-lg bg-white bg-center stroke-0 text-center xl:p-2.5">
+        <i class="fa-duotone fa-solid fa-receipt"></i>
+      </div>
+      <span class="ml-1 duration-300 opacity-100 pointer-events-none ease-soft">Orders</span>
+    </a>
+  </li>
+
+  <li class="mt-0.5 w-full">
+    <a class="py-2.7 text-sm ease-nav-brand my-0 mx-4 flex items-center whitespace-nowrap px-4 transition-colors hover:bg-gray-200 rounded-lg {% if 'dotykacka_order_items' in segment %}shadow-soft-xl rounded-lg bg-white font-semibold text-slate-700{% endif %}" href="{% url 'api:dotykacka_order_items_view' %}">
+      <div class="{% if 'dotykacka_order_items' in segment %}bg-gradient-to-tl from-green-600 to-cyan-400 bg-icon{% endif %} shadow-soft-2xl mr-2 flex h-8 w-8 items-center justify-center rounded-lg bg-white bg-center stroke-0 text-center xl:p-2.5">
+        <i class="fa-duotone fa-solid fa-diagram-nested"></i>
+      </div>
+      <span class="ml-1 duration-300 opacity-100 pointer-events-none ease-soft">Order Items</span>
+    </a>
+  </li>
+
+  <li class="mt-0.5 w-full">
+    <a class="py-2.7 text-sm ease-nav-brand my-0 mx-4 flex items-center whitespace-nowrap px-4 transition-colors hover:bg-gray-200 rounded-lg {% if 'dotykacka_employee' in segment %}shadow-soft-xl rounded-lg bg-white font-semibold text-slate-700{% endif %}" href="{% url 'api:dotykacka_employees_view' %}">
+      <div class="{% if 'dotykacka_employee' in segment %}bg-gradient-to-tl from-green-600 to-cyan-400 bg-icon{% endif %} shadow-soft-2xl mr-2 flex h-8 w-8 items-center justify-center rounded-lg bg-white bg-center stroke-0 text-center xl:p-2.5">
+        <i class="fa-duotone fa-solid fa-image-user"></i>
+      </div>
+      <span class="ml-1 duration-300 opacity-100 pointer-events-none ease-soft">Employees</span>
+    </a>
+  </li>
+
+  <li class="mt-0.5 w-full">
+    <a class="py-2.7 text-sm ease-nav-brand my-0 mx-4 flex items-center whitespace-nowrap px-4 transition-colors hover:bg-gray-200 rounded-lg {% if 'dotykacka_tables' in segment %}shadow-soft-xl rounded-lg bg-white font-semibold text-slate-700{% endif %}" href="{% url 'api:dotykacka_tables_view' %}">
+      <div class="{% if 'dotykacka_tables' in segment %}bg-gradient-to-tl from-green-600 to-cyan-400 bg-icon{% endif %} shadow-soft-2xl mr-2 flex h-8 w-8 items-center justify-center rounded-lg bg-white bg-center stroke-0 text-center xl:p-2.5">
+        <i class="fa-duotone fa-solid fa-seat"></i>
+      </div>
+      <span class="ml-1 duration-300 opacity-100 pointer-events-none ease-soft">Tables</span>
+    </a>
+  </li>
+
+  <li class="mt-0.5 w-full">
+    <a class="py-2.7 text-sm ease-nav-brand my-0 mx-4 flex items-center whitespace-nowrap px-4 transition-colors hover:bg-gray-200 rounded-lg {% if 'dotykacka_branches' in segment %}shadow-soft-xl rounded-lg bg-white font-semibold text-slate-700{% endif %}" href="{% url 'api:dotykacka_branches_view' %}">
+      <div class="{% if 'dotykacka_branches' in segment %}bg-gradient-to-tl from-green-600 to-cyan-400 bg-icon{% endif %} shadow-soft-2xl mr-2 flex h-8 w-8 items-center justify-center rounded-lg bg-white bg-center stroke-0 text-center xl:p-2.5">
+        <i class="fa-duotone fa-solid fa-code-branch"></i>
+      </div>
+      <span class="ml-1 duration-300 opacity-100 pointer-events-none ease-soft">Branches</span>
+    </a>
+  </li>
+
+  <li class="mt-0.5 w-full">
+    <a class="py-2.7 text-sm ease-nav-brand my-0 mx-4 flex items-center whitespace-nowrap px-4 transition-colors hover:bg-gray-200 rounded-lg {% if 'dotykacka_categories' in segment %}shadow-soft-xl rounded-lg bg-white font-semibold text-slate-700{% endif %}" href="{% url 'api:dotykacka_categories_view' %}">
+      <div class="{% if 'dotykacka_categories' in segment %}bg-gradient-to-tl from-green-600 to-cyan-400 bg-icon{% endif %} shadow-soft-2xl mr-2 flex h-8 w-8 items-center justify-center rounded-lg bg-white bg-center stroke-0 text-center xl:p-2.5">
+        <i class="fa-duotone fa-solid fa-boxes-stacked"></i>
+      </div>
+      <span class="ml-1 duration-300 opacity-100 pointer-events-none ease-soft">Categories</span>
+    </a>
+  </li>
+
+  <li class="mt-0.5 w-full">
+    <a class="py-2.7 text-sm ease-nav-brand my-0 mx-4 flex items-center whitespace-nowrap px-4 transition-colors hover:bg-gray-200 rounded-lg {% if 'dotykacka_products' in segment %}shadow-soft-xl rounded-lg bg-white font-semibold text-slate-700{% endif %}" href="{% url 'api:dotykacka_products_view' %}">
+      <div class="{% if 'dotykacka_products' in segment %}bg-gradient-to-tl from-green-600 to-cyan-400 bg-icon{% endif %} shadow-soft-2xl mr-2 flex h-8 w-8 items-center justify-center rounded-lg bg-white bg-center stroke-0 text-center xl:p-2.5">
+        <i class="fa-duotone fa-solid fa-box-circle-check"></i>
+      </div>
+      <span class="ml-1 duration-300 opacity-100 pointer-events-none ease-soft">Products</span>
+    </a>
+  </li>
+
+  <li class="mt-0.5 w-full">
+    <a class="py-2.7 text-sm ease-nav-brand my-0 mx-4 flex items-center whitespace-nowrap px-4 transition-colors hover:bg-gray-200 rounded-lg {% if 'dotykacka_product_ingredients' in segment %}shadow-soft-xl rounded-lg bg-white font-semibold text-slate-700{% endif %}" href="{% url 'api:dotykacka_product_ingredients_view' %}">
+      <div class="{% if 'dotykacka_product_ingredients' in segment %}bg-gradient-to-tl from-green-600 to-cyan-400 bg-icon{% endif %} shadow-soft-2xl mr-2 flex h-8 w-8 items-center justify-center rounded-lg bg-white bg-center stroke-0 text-center xl:p-2.5">
+        <i class="fa-duotone fa-solid fa-box-arrow-down"></i>
+      </div>
+      <span class="ml-1 duration-300 opacity-100 pointer-events-none ease-soft">Product Ingredients</span>
+    </a>
+  </li>
+
+  <li class="mt-0.5 w-full">
+    <a class="py-2.7 text-sm ease-nav-brand my-0 mx-4 flex items-center whitespace-nowrap px-4 transition-colors hover:bg-gray-200 rounded-lg {% if 'dotykacka_warehouses' in segment %}shadow-soft-xl rounded-lg bg-white font-semibold text-slate-700{% endif %}" href="{% url 'api:dotykacka_warehouses_view' %}">
+      <div class="{% if 'dotykacka_warehouses' in segment %}bg-gradient-to-tl from-green-600 to-cyan-400 bg-icon{% endif %} shadow-soft-2xl mr-2 flex h-8 w-8 items-center justify-center rounded-lg bg-white bg-center stroke-0 text-center xl:p-2.5">
+        <i class="fa-duotone fa-solid fa-warehouse"></i>
+      </div>
+      <span class="ml-1 duration-300 opacity-100 pointer-events-none ease-soft">Warehouses</span>
+    </a>
+  </li>
+
+  <li class="mt-0.5 w-full">
+    <a class="py-2.7 text-sm ease-nav-brand my-0 mx-4 flex items-center whitespace-nowrap px-4 transition-colors hover:bg-gray-200 rounded-lg {% if 'dotykacka_warehouse_products' in segment %}shadow-soft-xl rounded-lg bg-white font-semibold text-slate-700{% endif %}" href="{% url 'api:dotykacka_warehouse_products_view' %}">
+      <div class="{% if 'dotykacka_warehouse_products' in segment %}bg-gradient-to-tl from-green-600 to-cyan-400 bg-icon{% endif %} shadow-soft-2xl mr-2 flex h-8 w-8 items-center justify-center rounded-lg bg-white bg-center stroke-0 text-center xl:p-2.5">
+        <i class="fa-duotone fa-solid fa-warehouse-full"></i>
+      </div>
+      <span class="ml-1 duration-300 opacity-100 pointer-events-none ease-soft">Warehouse Products</span>
+    </a>
+  </li>
+
+  <li class="w-full mt-4">
+    <h6 class="pl-6 ml-2 font-bold leading-tight uppercase text-xs opacity-60 bg-gray-200 rounded-lg">Fakturownia</h6>
+  </li>
+
+  <li class="mt-0.5 w-full">
+    <a class="py-2.7 text-sm ease-nav-brand my-0 mx-4 flex items-center whitespace-nowrap px-4 transition-colors hover:bg-gray-200 rounded-lg {% if 'fakturownia_departments' in segment %}shadow-soft-xl rounded-lg bg-white font-semibold text-slate-700{% endif %}" href="{% url 'api:fakturownia_departments_view' %}">
+      <div class="{% if 'fakturownia_departments' in segment %}bg-gradient-to-tl from-green-600 to-cyan-400 bg-icon{% endif %} shadow-soft-2xl mr-2 flex h-8 w-8 items-center justify-center rounded-lg bg-white bg-center stroke-0 text-center xl:p-2.5">
+        <i class="fa-duotone fa-solid fa-building-user"></i>
+      </div>
+      <span class="ml-1 duration-300 opacity-100 pointer-events-none ease-soft">Departments</span>
+    </a>
+  </li>
+
+  <li class="mt-0.5 w-full">
+    <a class="py-2.7 text-sm ease-nav-brand my-0 mx-4 flex items-center whitespace-nowrap px-4 transition-colors hover:bg-gray-200 rounded-lg {% if 'fakturownia_clients' in segment %}shadow-soft-xl rounded-lg bg-white font-semibold text-slate-700{% endif %}" href="{% url 'api:fakturownia_clients_view' %}">
+      <div class="{% if 'fakturownia_clients' in segment %}bg-gradient-to-tl from-green-600 to-cyan-400 bg-icon{% endif %} shadow-soft-2xl mr-2 flex h-8 w-8 items-center justify-center rounded-lg bg-white bg-center stroke-0 text-center xl:p-2.5">
+        <i class="fa-duotone fa-solid fa-user"></i>
+      </div>
+      <span class="ml-1 duration-300 opacity-100 pointer-events-none ease-soft">Clients</span>
+    </a>
+  </li>
+
+  <li class="mt-0.5 w-full">
+    <a class="py-2.7 text-sm ease-nav-brand my-0 mx-4 flex items-center whitespace-nowrap px-4 transition-colors hover:bg-gray-200 rounded-lg {% if 'fakturownia_client_products_statistics' in segment %}shadow-soft-xl rounded-lg bg-white font-semibold text-slate-700{% endif %}" href="{% url 'api:fakturownia_client_products_statistics_view' %}">
+      <div class="{% if 'fakturownia_client_products_statistics' in segment %}bg-gradient-to-tl from-green-600 to-cyan-400 bg-icon{% endif %} shadow-soft-2xl mr-2 flex h-8 w-8 items-center justify-center rounded-lg bg-white bg-center stroke-0 text-center xl:p-2.5">
+        <i class="fa-duotone fa-solid fa-user"></i>
+      </div>
+      <span class="ml-1 duration-300 opacity-100 pointer-events-none ease-soft">Clients Products Stt</span>
+    </a>
+  </li>
+
+  <li class="mt-0.5 w-full">
+    <a class="py-2.7 text-sm ease-nav-brand my-0 mx-4 flex items-center whitespace-nowrap px-4 transition-colors hover:bg-gray-200 rounded-lg {% if 'fakturownia_invoices' in segment %}shadow-soft-xl rounded-lg bg-white font-semibold text-slate-700{% endif %}" href="{% url 'api:fakturownia_invoices_view' %}">
+      <div class="{% if 'fakturownia_invoices' in segment %}bg-gradient-to-tl from-green-600 to-cyan-400 bg-icon{% endif %} shadow-soft-2xl mr-2 flex h-8 w-8 items-center justify-center rounded-lg bg-white bg-center stroke-0 text-center xl:p-2.5">
+        <i class="fa-duotone fa-solid fa-file-invoice"></i>
+      </div>
+      <span class="ml-1 duration-300 opacity-100 pointer-events-none ease-soft">Invoices</span>
+    </a>
+  </li>
+
+  <li class="mt-0.5 w-full">
+    <a class="py-2.7 text-sm ease-nav-brand my-0 mx-4 flex items-center whitespace-nowrap px-4 transition-colors hover:bg-gray-200 rounded-lg {% if 'fakturownia_invoice_statistics' in segment %}shadow-soft-xl rounded-lg bg-white font-semibold text-slate-700{% endif %}" href="{% url 'api:fakturownia_invoice_statistics_view' %}">
+      <div class="{% if 'fakturownia_invoice_statistics' in segment %}bg-gradient-to-tl from-green-600 to-cyan-400 bg-icon{% endif %} shadow-soft-2xl mr-2 flex h-8 w-8 items-center justify-center rounded-lg bg-white bg-center stroke-0 text-center xl:p-2.5">
+        <i class="fa-duotone fa-solid fa-file-invoice"></i>
+      </div>
+      <span class="ml-1 duration-300 opacity-100 pointer-events-none ease-soft">Invoices Statistics</span>
+    </a>
+  </li>
+
+  <li class="mt-0.5 w-full">
+    <a class="py-2.7 text-sm ease-nav-brand my-0 mx-4 flex items-center whitespace-nowrap px-4 transition-colors hover:bg-gray-200 rounded-lg {% if 'fakturownia_invoice_positions' in segment %}shadow-soft-xl rounded-lg bg-white font-semibold text-slate-700{% endif %}" href="{% url 'api:fakturownia_invoice_position_view' %}">
+      <div class="{% if 'fakturownia_invoice_positions' in segment %}bg-gradient-to-tl from-green-600 to-cyan-400 bg-icon{% endif %} shadow-soft-2xl mr-2 flex h-8 w-8 items-center justify-center rounded-lg bg-white bg-center stroke-0 text-center xl:p-2.5">
+        <i class="fa-duotone fa-solid fa-file-invoice-dollar"></i>
+      </div>
+      <span class="ml-1 duration-300 opacity-100 pointer-events-none ease-soft">Invoices Positions</span>
+    </a>
+  </li>
+
+  <li class="mt-0.5 w-full">
+    <a class="py-2.7 text-sm ease-nav-brand my-0 mx-4 flex items-center whitespace-nowrap px-4 transition-colors hover:bg-gray-200 rounded-lg {% if 'fakturownia_products' in segment %}shadow-soft-xl rounded-lg bg-white font-semibold text-slate-700{% endif %}" href="{% url 'api:fakturownia_products_view' %}">
+      <div class="{% if 'fakturownia_products' in segment %}bg-gradient-to-tl from-green-600 to-cyan-400 bg-icon{% endif %} shadow-soft-2xl mr-2 flex h-8 w-8 items-center justify-center rounded-lg bg-white bg-center stroke-0 text-center xl:p-2.5">
+        <i class="fa-duotone fa-solid fa-box"></i>
+      </div>
+      <span class="ml-1 duration-300 opacity-100 pointer-events-none ease-soft">Products</span>
+    </a>
+  </li>
+
+  <li class="mt-0.5 w-full">
+    <a class="py-2.7 text-sm ease-nav-brand my-0 mx-4 flex items-center whitespace-nowrap px-4 transition-colors hover:bg-gray-200 rounded-lg {% if 'fakturownia_product_statistics' in segment %}shadow-soft-xl rounded-lg bg-white font-semibold text-slate-700{% endif %}" href="{% url 'api:fakturownia_product_position_statistics_view' %}">
+      <div class="{% if 'fakturownia_product_statistics' in segment %}bg-gradient-to-tl from-green-600 to-cyan-400 bg-icon{% endif %} shadow-soft-2xl mr-2 flex h-8 w-8 items-center justify-center rounded-lg bg-white bg-center stroke-0 text-center xl:p-2.5">
+        <i class="fa-duotone fa-solid fa-file-invoice-dollar"></i> 
+      </div>
+      <span class="ml-1 duration-300 opacity-100 pointer-events-none ease-soft">Product Statistics</span>
+    </a>
+  </li>
+
+  <li class="mt-0.5 w-full">
+    <a class="py-2.7 text-sm ease-nav-brand my-0 mx-4 flex items-center whitespace-nowrap px-4 transition-colors hover:bg-gray-200 rounded-lg {% if 'fakturownia_warehouses' in segment %}shadow-soft-xl rounded-lg bg-white font-semibold text-slate-700{% endif %}" href="{% url 'api:fakturownia_warehouse_view' %}">
+      <div class="{% if 'fakturownia_warehouses' in segment %}bg-gradient-to-tl from-green-600 to-cyan-400 bg-icon{% endif %} shadow-soft-2xl mr-2 flex h-8 w-8 items-center justify-center rounded-lg bg-white bg-center stroke-0 text-center xl:p-2.5">
+        <i class="fa-duotone fa-solid fa-warehouse"></i>
+      </div>
+      <span class="ml-1 duration-300 opacity-100 pointer-events-none ease-soft">Warehouses</span>
+    </a>
+  </li>
+
+  <li class="mt-0.5 w-full">
+    <a class="py-2.7 text-sm ease-nav-brand my-0 mx-4 flex items-center whitespace-nowrap px-4 transition-colors hover:bg-gray-200 rounded-lg {% if 'fakturownia_documents_warehouse' in segment %}shadow-soft-xl rounded-lg bg-white font-semibold text-slate-700{% endif %}" href="{% url 'api:fakturownia_documents_warehouse_view' %}">
+      <div class="{% if 'fakturownia_documents_warehouse' in segment %}bg-gradient-to-tl from-green-600 to-cyan-400 bg-icon{% endif %} shadow-soft-2xl mr-2 flex h-8 w-8 items-center justify-center rounded-lg bg-white bg-center stroke-0 text-center xl:p-2.5">
+        <i class="fa-duotone fa-solid fa-file-invoice"></i>
+      </div>
+      <span class="ml-1 duration-300 opacity-100 pointer-events-none ease-soft">Warehouse Documents</span>
+    </a>
+  </li>
+
+  <li class="mt-0.5 w-full">
+    <a class="py-2.7 text-sm ease-nav-brand my-0 mx-4 flex items-center whitespace-nowrap px-4 transition-colors hover:bg-gray-200 rounded-lg {% if 'fakturownia_actions_products' in segment %}shadow-soft-xl rounded-lg bg-white font-semibold text-slate-700{% endif %}" href="{% url 'api:fakturownia_actions_products_view' %}">
+      <div class="{% if 'fakturownia_actions_products' in segment %}bg-gradient-to-tl from-green-600 to-cyan-400 bg-icon{% endif %} shadow-soft-2xl mr-2 flex h-8 w-8 items-center justify-center rounded-lg bg-white bg-center stroke-0 text-center xl:p-2.5">
+        <i class="fa-duotone fa-solid fa-file-import"></i>
+      </div>
+      <span class="ml-1 duration-300 opacity-100 pointer-events-none ease-soft">Product List in WD</span>
+    </a>
+  </li>
+  {% endif %}
+
+{% endif %}
+</ul>

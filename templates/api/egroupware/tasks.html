@@ -1,0 +1,519 @@
+{% extends 'layouts/base.html' %}
+{% load static %}
+
+
+{% block content %}
+
+<!-- cards -->
+<div class="w-full px-6 py-6 mx-auto">
+    <!-- cards row 4 -->
+    <div class="flex flex-wrap my-6 -mx-3">
+        <!-- card 1 -->
+        <div class="w-full max-w-full px-3 mt-0 mb-6 md:mb-0 md:flex-none lg:flex-none">
+            <div class="border-black/12.5 shadow-soft-xl relative flex min-w-0 flex-col break-words rounded-2xl border-0 border-solid bg-white bg-clip-border">
+                <div class="border-black/12.5 mb-0 rounded-t-2xl border-b-0 border-solid bg-white p-6 pb-0">
+                    <div class="flex flex-wrap mt-0 -mx-3">
+                        <div class="flex-none w-7/12 max-w-full px-3 mt-0 lg:w-1/2 lg:flex-none">
+                            <h6>Task List</h6>
+                            <div class="mb-4">
+                                <label class="mr-2 font-semibold">Fillter by status:</label>
+                                <select id="taskFilter" class="border-2 border-gray-300 rounded">
+                                    <option value="">All</option>
+                                    <option value="needs-action">Needs Action</option>
+                                    <option value="in-progress">In Progress</option>
+                                    <option value="completed">Completed</option>
+                                </select>
+                            </div>
+                            <div class="mb-4">
+                                <button id="checkoutButton" class="bg-green-500 text-white px-4 py-2 rounded mr-2 hover:bg-green-600">Checkout</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="flex-auto p-6 px-0 pb-2">
+                    <div class="overflow-x-auto">
+                        <table class="items-center w-full mb-0 align-top border-gray-200 text-slate-500">
+                            <thead class="align-bottom">
+                                <tr>
+                                    <th class="px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Task</th>
+                                    <th class="px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Progress</th>
+                                    <th class="px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Complete (%)</th>
+                                    <th class="px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="taskTableBody">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% include 'includes/footer.html' %}
+    <!-- Modal Scan QR Code -->
+    <div id="qrModal" class="fixed inset-0 hidden items-center justify-center bg-gray-900 bg-opacity-50">
+        <div class="bg-white rounded-lg p-6 shadow-xl text-center">
+            <h3 class="text-lg font-semibold">Scan QR Code to submit task</h3>
+            <div id="qr-reader" class="items-center mt-4"></div>
+            <button id="closeQrModal" class="mt-4 bg-slate-500 text-white px-4 py-2 rounded w-full">Cancel</button>
+        </div>
+    </div>
+    <!-- Pop-up View for Sub-tasks -->
+    <div id="subTaskModal" class="fixed inset-0 hidden items-center justify-center bg-gray-900 bg-opacity-50">
+        <div class="bg-white rounded-lg p-6 shadow-xl">
+            <div class="flex justify-between items-center mb-4">
+                <h3 id="taskTitle" class="text-lg font-semibold"></h3>
+                <button id="closeModal" class="text-gray-600">&times;</button>
+            </div>
+            <div class="mb-4">
+                <h4 id="timeLeft" class="text-sm font-semibold"></h4>
+            </div>
+            <table class="items-center w-full mb-0 align-top border-gray-200 text-slate-500">
+                <thead class="align-bottom">
+                    <tr>
+                        <th class="px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Sub-Task</th>
+                        <th class="px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Action</th>
+                    </tr>
+                </thead>
+                <tbody id="subTaskTableBody"></tbody>
+            </table>
+            <div class="mt-4 flex justify-end">
+                <button id="completeAll" class="bg-green-500 text-white px-4 py-2 rounded mr-2">Complete All</button>
+                <button id="reopenAll" class="bg-teal-500 text-white px-4 py-2 rounded hidden">Reopen All</button>
+            </div>
+        </div>
+    </div>
+    <!-- Modal chọn phòng -->
+    <div id="checkoutModal" class="fixed inset-0 hidden items-center justify-center bg-gray-900 bg-opacity-50">
+        <div class="bg-white rounded-lg p-6 shadow-xl">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-lg font-semibold mb-4">Select Room for Checkout</h3>
+            </div>
+            <label for="roomSelect" class="block text-sm font-medium text-gray-700">Select Room:</label>
+            <select id="roomSelect" class="border-2 border-gray-300 rounded w-full p-2">
+                <option value="">-- Select Room --</option>
+                <option value="101">Room 101</option>
+                <option value="102">Room 102</option>
+                <option value="201">Room 201</option>
+                <option value="202">Room 202</option>
+                <option value="301">Room 301</option>
+            </select>
+            <div class="mt-4 flex justify-end">
+                <button id="closeCheckoutModal" class="bg-teal-500 text-white px-4 py-2 rounded">Cancel</button>
+                <button id="confirmCheckout" class="bg-green-500 text-white px-4 py-2 rounded mr-2">Checkout</button>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+    $(document).ready(function () {
+        function loadTasks() {
+            let filter = $("#taskFilter").val();
+            $.ajax({
+                url: `{% url 'api:fetch_tasks' %}?status=${filter}&t=${new Date().getTime()}`,
+                method: "GET",
+                success: function (data) {
+                    // 🟢 Lưu vào localStorage
+                    localStorage.setItem("tasks", JSON.stringify(data));
+                    updateTable(data);
+                },
+                error: function (xhr) {
+                    console.error("Error fetching tasks:", xhr.responseText);
+                }
+            });
+        }
+    
+        function updateTable(tasks) {
+            let html = "";
+            let sortedTasks = Object.entries(tasks).sort((a, b) => {
+                let dateA = new Date(a[1].created || "2000-01-01T00:00:00");
+                let dateB = new Date(b[1].created || "2000-01-01T00:00:00");
+                
+                // Nếu created giống nhau, sắp xếp theo task_id giảm dần
+                if (dateA.getTime() === dateB.getTime()) {
+                    return b[0] - a[0];
+                }
+                return dateB - dateA;
+            });
+            sortedTasks.forEach(([taskId, task]) => {
+                html += `
+                    <tr class="task-row cursor-pointer hover:bg-gray-100" data-id="${taskId}">
+                        <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap">
+                            <div class="flex flex-col justify-center">
+                                <h6 class="mb-0 leading-normal text-sm">${task.title}</h6>
+                            </div>
+                        </td>
+                        <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap">
+                            <div class="flex flex-col justify-center">
+                                <h6 class="mb-0 leading-normal text-xs">${task.progress}</h6>
+                            </div>
+                        </td>
+                        <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap">
+                            <div class="flex flex-col justify-center">
+                                <h6 class="mb-0 leading-normal text-xs">${task.percentComplete}%</h6>
+                            </div>
+                        </td>
+                        <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap">
+                            <button class="view-subtasks bg-green-500 text-white px-4 py-2 rounded mr-2 text-xs" data-id="${taskId}">View</button>
+                        </td>
+                    </tr>`;
+            });
+            $("#taskTableBody").html(html);
+        }
+
+        function openSubTaskModal(taskId) {
+            console.log("🔹 Opening pop-up for Task ID:", taskId);
+    
+            fetch(`{% url 'api:fetch_subtasks' %}/${taskId}`)
+                .then(response => response.json())
+                .then(data => {
+                    console.log("✅ Data received:", data);
+    
+                    $("#taskTitle").text(data.parent_title);
+                    $("#subTaskModal").attr("data-parent-id", taskId); // Lưu task cha vào modal
+    
+                    let html = "";
+                    let allCompleted = true;
+                    let allNeedsAction = true;
+    
+                    data.sub_tasks.forEach(sub => {
+                        let isCompleted = sub.progress === "completed";
+                        if (!isCompleted) allCompleted = false;
+                        if (isCompleted) allNeedsAction = false;
+    
+                        html += `
+                            <tr class="sub-task cursor-pointer hover:bg-gray-100" data-id="${sub.id}">
+                                <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap">
+                                    <div class="flex flex-col justify-center">
+                                        <h6 class="mb-0 leading-normal text-sm">${sub.title} - </h6>
+                                        <h6 class="progress mb-0 leading-normal text-xs">${sub.progress} - </h6>
+                                        <h6 class="percentComplete mb-0 leading-normal text-xs">${sub.percentComplete}%</h6>
+                                    </div>
+                                </td>
+                                <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap">
+                                    ${sub.progress !== "completed"
+                                        ? `<button class="action complete-task btn btn-success mb-0 leading-normal text-xs" data-id="${sub.id}">✅ Complete</button>`
+                                        : `<button class="action reopen-task btn btn-warning mb-0 leading-normal text-xs" data-id="${sub.id}">🔄 Reopen</button>`}
+                                </td>
+                            </tr>`;
+                    });
+    
+                    $("#subTaskTableBody").html(html);
+    
+                    // Kiểm tra nếu tất cả sub-task đã hoàn thành, ẩn nút "Complete All"
+                    updateParentTaskButton(); // ✅ Cập nhật lại trạng thái nút sau khi mở modal
+
+                    // Hiển thị modal
+                    $("#subTaskModal").css({ display: "flex", opacity: "1", visibility: "visible" });
+                    $("#qrModal").hide();
+
+                    startCountdown();
+                })
+                .catch(error => console.error("❌ Error fetching sub-tasks:", error));
+        }
+
+        function updateParentTaskButton() {
+            let allCompleted = true;
+            let totalSubTasks = 0;
+            let completedSubTasks = 0;
+        
+            $("#subTaskTableBody tr").each(function () {
+                let progress = $(this).find(".progress").text().trim();
+                totalSubTasks++;
+        
+                if (progress === "completed") {
+                    completedSubTasks++;
+                } else {
+                    allCompleted = false;
+                }
+            });
+        
+            let parentCompletePercent = totalSubTasks > 0 ? (completedSubTasks / totalSubTasks) * 100 : 0;
+        
+            if (allCompleted) {
+                $("#completeAll").hide().addClass("hidden");
+                $("#reopenAll").show().removeClass("hidden");
+            } else {
+                $("#completeAll").show().removeClass("hidden");
+                $("#reopenAll").hide().addClass("hidden");
+            }
+        
+            // ✅ Cập nhật UI cho task cha
+            let parentTaskId = $("#subTaskModal").attr("data-parent-id");
+            updateSubTaskUI(parentTaskId, allCompleted ? "completed" : "in-progress", parentCompletePercent);
+        }           
+
+        function updateSubTaskUI(taskId, newProgress, newPercent) {
+            let row = $(`#subTaskTableBody tr[data-id="${taskId}"]`);
+            row.find(".progress").text(newProgress);
+            row.find(".percentComplete").text(newPercent + "%");
+    
+            let actionCell = row.find(".action");
+            if (newProgress === "completed") {
+                actionCell.html(`<button class="action reopen-task btn btn-warning" data-id="${taskId}">🔄 Reopen</button>`);
+            } else {
+                actionCell.html(`<button class="action complete-task btn btn-success" data-id="${taskId}">✅ Complete</button>`);
+            }
+        }
+        
+        // Sự kiện đóng modal
+        document.getElementById("closeModal").addEventListener("click", function () {
+            let modal = document.getElementById("subTaskModal");
+            modal.style.display = "none";
+            modal.style.opacity = "0";
+            modal.style.visibility = "hidden";
+            clearInterval(countdownTimer);
+            closeSubTaskModal();
+        });                             
+        
+        // Đánh dấu hoàn thành task/sub-task
+        $(document).on("click", ".complete-task, .reopen-task", function () {
+            let taskId = $(this).data("id");
+            let newProgress = $(this).hasClass("complete-task") ? "completed" : "needs-action";
+            let newPercent = newProgress === "completed" ? 100 : 0;
+        
+            console.log(`🔹 Updating Task ${taskId} to ${newProgress}...`);
+            $.ajax({
+                url: `{% url 'api:batch_update_tasks' %}`,
+                method: "PATCH",
+                contentType: "application/json",
+                data: JSON.stringify({ tasks: [{ id: taskId, progress: newProgress, percentComplete: newPercent }] }),
+                success: function () {
+                    console.log(`✅ Task ${taskId} updated to ${newProgress}!`);
+                    setTimeout(() => {
+                        updateSubTaskUI(taskId, newProgress, newPercent);
+                        updateParentTaskButton(); // ✅ Cập nhật lại trạng thái task cha
+                        loadTasks();
+                    }, 500);
+                },
+                error: function (xhr) {
+                    console.error("❌ Error updating task:", xhr.responseText);
+                }
+            });
+        });
+
+        // ✅ Xử lý khi bấm Complete All
+        $("#completeAll").click(function () {
+            let parentTaskId = $("#subTaskModal").attr("data-parent-id"); // Lấy ID của task cha
+            let updateTasks = [{ id: parentTaskId, progress: "completed", percentComplete: 100 }];
+
+            $("#subTaskTableBody tr").each(function () {
+                let subTaskId = $(this).data("id");
+                updateTasks.push({ id: subTaskId, progress: "completed", percentComplete: 100 });
+            });
+
+            console.log("🔹 Updating all tasks:", JSON.stringify(updateTasks));
+            $.ajax({
+                url: `{% url 'api:batch_update_tasks' %}`,
+                method: "PATCH",
+                contentType: "application/json",
+                data: JSON.stringify({ tasks: updateTasks }),
+                success: function () {
+                    console.log("✅ All tasks updated to completed!");
+                    // Ẩn nút Complete All và hiển thị Reopen All
+                    $("#completeAll").hide().addClass("hidden");
+                    $("#reopenAll").show().removeClass("hidden");
+                    updateSubTaskUI(parentTaskId, "completed", 100);
+                    $("#subTaskTableBody tr").each(function () {
+                        let subTaskId = $(this).data("id");
+                        updateSubTaskUI(subTaskId, "completed", 100);
+                    });
+                    loadTasks(); // Cập nhật danh sách ngoài bảng chính
+                },
+                error: function (xhr) {
+                    console.error("❌ Error updating tasks:", xhr.responseText);
+                }
+            });
+        });
+
+        // ✅ Xử lý khi bấm Reopen All
+        $("#reopenAll").click(function () {
+            let parentTaskId = $("#subTaskModal").attr("data-parent-id"); // Lấy ID của task cha
+            let updateTasks = [{ id: parentTaskId, progress: "needs-action", percentComplete: 0 }];
+
+            $("#subTaskTableBody tr").each(function () {
+                let subTaskId = $(this).data("id");
+                updateTasks.push({ id: subTaskId, progress: "needs-action", percentComplete: 0 });
+            });
+
+            console.log("🔹 Reopening all tasks:", JSON.stringify(updateTasks));
+            $.ajax({
+                url: `{% url 'api:batch_update_tasks' %}`,
+                method: "PATCH",
+                contentType: "application/json",
+                data: JSON.stringify({ tasks: updateTasks }),
+                success: function () {
+                    console.log("✅ All tasks reopened!");
+                    // Hiển thị lại Complete All và Ẩn Reopen All
+                    $("#completeAll").show().removeClass("hidden");
+                    $("#reopenAll").hide().addClass("hidden");
+                    updateSubTaskUI(parentTaskId, "needs-action", 0);
+                    $("#subTaskTableBody tr").each(function () {
+                        let subTaskId = $(this).data("id");
+                        updateSubTaskUI(subTaskId, "needs-action", 0);
+                    });
+                    loadTasks(); // Cập nhật danh sách ngoài bảng chính
+                },
+                error: function (xhr) {
+                    console.error("❌ Error reopening tasks:", xhr.responseText);
+                }
+            });
+        });
+    
+        // Lọc task theo trạng thái
+        $("#taskFilter").change(function () {
+            loadTasks();
+        });
+    
+        loadTasks();
+        
+        let countdownTimer;
+        let timeLeft = 300; // 5 phút (300 giây)
+        let taskTimer;
+
+        $(document).on("click", ".view-subtasks", function () {
+            let taskId = $(this).data("id"); 
+            console.log("🔹 Mở pop-up QR scanner cho Task ID:", taskId);
+        
+            if (!taskId) {
+                console.error("❌ Không có Task ID!");
+                return;
+            }
+        
+            // ✅ Lưu taskId vào modal QR
+            $("#qrModal").attr("data-task-id", taskId);
+        
+            // ✅ Hiển thị modal QR
+            $("#qrModal").removeClass("hidden").addClass("show");
+            $("#qrModal").css({ display: "flex", opacity: "1", visibility: "visible" });
+        
+            startQrScanner();
+        });                
+
+        $("#closeQrModal").click(function () {
+            console.log("🔹 Đóng pop-up QR scanner...");
+            $("#qrModal").removeClass("show").addClass("hidden"); // Ẩn pop-up QR
+            // Ẩn modal
+            $("#qrModal").css({ display: "none", opacity: "0", visibility: "hidden" });
+        });
+
+        function startCountdown() {
+            timeLeft = 300; // 5 phút
+            updateTimerDisplay();
+    
+            clearInterval(countdownTimer);
+            countdownTimer = setInterval(() => {
+                timeLeft--;
+                updateTimerDisplay();
+    
+                if (timeLeft <= 0) {
+                    clearInterval(countdownTimer);
+                    closeSubTaskModal();
+                }
+            }, 1000);
+        }
+
+        function updateTimerDisplay() {
+            $("#timeLeft").text(`Time left: ${Math.floor(timeLeft / 60)}:${(timeLeft % 60).toString().padStart(2, '0')}`);
+        }
+
+        function closeSubTaskModal() {
+            $("#subTaskModal").addClass("hidden");
+            alert("⏳ Time's up! Please scan the QR code again to continue.");
+        }
+
+        function startQrScanner() {
+            console.log("📷 Start QR scanner...");
+        
+            $("#qr-reader").html(""); // Xóa vùng quét cũ nếu có
+        
+            const html5QrCode = new Html5Qrcode("qr-reader");
+        
+            html5QrCode.start(
+                { facingMode: "environment" }, // Camera sau
+                { fps: 10, qrbox: { width: 150, height: 150 } }, // Khoảng cách giữ cho QR code
+                qrCodeMessage => {
+                    console.log("✅ QR Code Detected:", qrCodeMessage);
+                    html5QrCode.stop();
+        
+                    if (qrCodeMessage.trim() === "Success") {
+                        console.log("✅ QR Code recognized. Starting task session...");
+                        
+                        let taskId = $("#qrModal").attr("data-task-id");
+                        if (!taskId) {
+                            console.error("❌ Task ID is undefined!");
+                            alert("❌ Task ID is undefined.");
+                            return;
+                        }
+        
+                        $("#qrModal").removeClass("show").addClass("hidden");
+                        startTaskSession(taskId);
+                    } else {
+                        alert("❌ QR Code not recognized. Please try again.");
+                        startQrScanner();
+                    }
+                },
+                errorMessage => {
+                    console.warn("❌ QR Scan Error:", errorMessage);
+                }
+            ).catch(err => {
+                console.error("❌ Camera Error:", err);
+            });
+        
+            $("#qrModal").css({ display: "flex", opacity: "1", visibility: "visible" });
+        }          
+
+        // Sự kiện đóng modal
+        document.getElementById("closeQrModal").addEventListener("click", function () {
+            let modal = document.getElementById("qrModal");
+            modal.style.display = "none";
+            modal.style.opacity = "0";
+            modal.style.visibility = "hidden";
+        });
+
+        function startTaskSession(taskId) {
+            console.log("🔹 Task ID nhận được từ QR:", taskId);
+            if (!taskId) {
+                console.error("❌ Task ID is undefined!");
+                return;
+            }
+            openSubTaskModal(taskId);
+        
+            // 🕐 Bắt đầu hẹn giờ 5 phút
+            taskTimer = setTimeout(() => {
+                console.log("⏳ Time out! Close popup.");
+                alert("⏳ Time's up! Please scan the QR code again to continue.");
+                closeSubTaskModal();
+            }, 5 * 60 * 1000);
+        }        
+
+        $("#checkoutButton").click(function () {
+            $("#checkoutModal").removeClass("hidden");
+        });
+
+        // Đóng modal
+        $("#closeCheckoutModal").click(function () {
+            $("#checkoutModal").addClass("hidden");
+        });
+
+        // Xử lý khi nhấn nút Checkout trong modal
+        $("#confirmCheckout").click(function () {
+            let roomNumber = $("#roomSelect").val();
+
+            if (!roomNumber) {
+                alert("❌ Vui lòng chọn phòng!");
+                return;
+            }
+
+            $.post(`/api/create-checkout-task/`, {room_number: roomNumber, csrfmiddlewaretoken: `{{ csrf_token }}`}, function (response) {
+                alert(response.message);
+                loadTasks();
+                $("#checkoutModal").addClass("hidden");
+            }).fail(function (xhr) {
+                alert("❌ Lỗi khi tạo task: " + xhr.responseText);
+            });
+        });
+
+    });
+</script>
+{% endblock content %}

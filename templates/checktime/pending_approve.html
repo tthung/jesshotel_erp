@@ -1,0 +1,166 @@
+{% extends 'layouts/base.html' %}
+{% load static %}
+
+
+{% block content %}
+<div class="w-full px-6 py-6 mx-auto">
+  <div class="flex flex-wrap my-6 -mx-3">
+    <!-- card 1 -->
+
+    <div class="w-full max-w-full px-3 mt-0 mb-6 md:mb-0 md:flex-none lg:flex-none">
+      <div class="border-black/12.5 shadow-soft-xl relative flex min-w-0 flex-col break-words rounded-2xl border-0 border-solid bg-white bg-clip-border">
+        <div class="border-black/12.5 mb-0 rounded-t-2xl border-b-0 border-solid bg-white p-6 pb-0">
+          <div class="flex flex-wrap mt-0 -mx-3">
+            <div class="flex-none w-7/12 max-w-full px-3 mt-0 lg:w-1/2 lg:flex-none">
+              <h6>Pending Approval</h6>
+            </div>
+          </div>
+        </div>
+        <div class="flex-auto p-6 px-0 pb-2">
+          <div class="overflow-x-auto">
+            <table class="items-center w-full mb-0 align-top border-gray-200 text-slate-500">
+              <thead class="align-bottom">
+                <tr>
+                    <th class="px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b border-l border-r letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">User</th>
+                    <th class="px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b border-r letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Date</th>
+                    <th class="px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b border-r letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Shift Time</th>
+                    <th class="px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b border-r letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Time Check</th>
+                    <th class="px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b border-r letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Adding Time</th>
+                    <th class="px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b border-r letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Action</th>
+                    <th class="px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b border-r letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">Status</th>
+                    <th class="px-6 py-3 pl-2 font-bold tracking-normal text-left uppercase align-middle bg-transparent border-b border-r letter border-b-solid text-xs whitespace-nowrap border-b-gray-200 text-slate-400 opacity-70">A/D</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for record in pending_checktimes %}
+                  <tr>
+                    <td class="p-2 align-middle bg-transparent border-b border-l border-r whitespace-nowrap">
+                        <div class="flex flex-col justify-center">
+                          <h6 class="mb-0 leading-normal text-base">{{ record.user }}</h6>
+                        </div>
+                    </td>
+                    <td class="p-2 align-middle bg-transparent border-b border-r whitespace-nowrap">
+                        <div class="flex flex-col justify-center">
+                          <h6 class="mb-0 leading-normal text-sm">{{ record.datetime|date:"d/m/Y" }}</h6>
+                        </div>
+                    </td>
+                    <td class="p-2 align-middle bg-transparent border-b border-r whitespace-nowrap">
+                        <div class="flex flex-col justify-center">
+                          {% if record.is_check == "checkin" %}
+                          <h6 class="mb-0 leading-normal text-sm">{{ record.event.start|date:"H:i" }}</h6>
+                          {% else %}
+                          <h6 class="mb-0 leading-normal text-sm">{{ record.event.end|date:"H:i" }}</h6>
+                          {% endif %}
+                        </div>
+                    </td>
+                    <td class="p-2 align-middle bg-transparent border-b border-r whitespace-nowrap">
+                      <div class="flex flex-col justify-center">
+                          <h6 class="mb-0 leading-normal text-sm">{{ record.datetime|date:"H:i" }}</h6>
+                      </div>
+                    </td>
+                    <td class="p-2 align-middle bg-transparent border-b border-r whitespace-nowrap">
+                      <div class="flex flex-col justify-center">
+                          <h6 class="mb-0 leading-normal text-sm">{{ record.adding_time }} min</h6>
+                      </div>
+                    </td>                  
+                    <td class="p-2 align-middle bg-transparent border-b border-r whitespace-nowrap">
+                      <div class="flex flex-col justify-center">
+                          <h6 class="mb-0 leading-normal text-sm">{{ record.is_check }}</h6>
+                      </div>
+                    </td>
+                    <td class="p-2 align-middle bg-transparent border-b border-r whitespace-nowrap">
+                      <div class="flex flex-col justify-center">
+                          <h6 class="mb-0 leading-normal text-sm">{{ record.status }}</h6>
+                      </div>
+                    </td>
+                    <td class="p-2 align-middle bg-transparent border-b border-r whitespace-nowrap">
+                      <div class="flex">
+                        <div class="w-40 px-1">
+                          <button type="button" onclick="openApproveModal('{{ record.id }}')"
+                            class="inline-block w-full px-6 py-3 font-bold text-center text-white uppercase align-middle transition-all bg-transparent border-0 rounded-lg cursor-pointer shadow-soft-md bg-x-25 bg-150 leading-pro text-xs ease-soft-in tracking-tight-soft bg-gradient-to-tl from-green-600 to-cyan-400 hover:scale-102 hover:shadow-soft-xs active:opacity-85">
+                            Approve
+                          </button>
+                        </div>
+                        <div class="w-40 px-1">
+                          <button type="button" onclick="openDisapproveModal('{{ record.id }}')"
+                            class="inline-block w-full px-6 py-3 font-bold text-center text-white uppercase align-middle transition-all bg-transparent border-0 rounded-lg cursor-pointer shadow-soft-md bg-x-25 bg-150 leading-pro text-xs ease-soft-in tracking-tight-soft bg-gradient-to-tl from-red-600 to-slate-300 hover:scale-102 hover:shadow-soft-xs active:opacity-85">
+                            Disapprove
+                          </button>
+                        </div>
+                      </div>
+                    </td>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  {% include 'includes/footer.html' %}
+  <!-- Approve Modal -->
+  <div id="addModal" class="fixed inset-0 hidden items-center justify-center bg-opacity-50 z-50">
+    <div class="bg-white rounded-lg p-6 shadow-xl w-full max-w-md">
+        <h3 class="text-lg font-semibold mb-4">Approve</h3>
+        <form id="approveForm" method="POST" action="{% url 'checktime:action_approve' %}">
+            {% csrf_token %}
+            <input type="hidden" name="checktime_id" id="approveChecktimeId">
+            <input type="hidden" name="action" value="approve">
+
+            <label class="block mb-2 text-sm font-medium">Note (reason of adding time to this shift)</label>
+            <textarea name="note" class="w-full px-3 py-2 border rounded-lg mb-4" required></textarea>
+
+            <div class="flex justify-end">
+                <div class="w-30 px-1">
+                    <button type="button" onclick="closeApproveModal()" class="inline-block w-full px-6 py-3 font-bold text-center text-white uppercase align-middle transition-all bg-transparent border-0 rounded-lg cursor-pointer shadow-soft-md bg-x-25 bg-150 leading-pro text-xs ease-soft-in tracking-tight-soft bg-gradient-to-tl from-red-600 to-slate-300 hover:scale-102 hover:shadow-soft-xs active:opacity-85">Cancel</button>
+                </div>
+                <div class="w-30 px-1">
+                    <button type="submit" class="inline-block w-full px-6 py-3 font-bold text-center text-white uppercase align-middle transition-all bg-transparent border-0 rounded-lg cursor-pointer shadow-soft-md bg-x-25 bg-150 leading-pro text-xs ease-soft-in tracking-tight-soft bg-gradient-to-tl from-green-600 to-cyan-400 hover:scale-102 hover:shadow-soft-xs active:opacity-85">Approve</button>
+                </div>
+            </div>
+        </form>
+    </div>
+  </div>
+  <div id="editModal" class="fixed inset-0 hidden items-center justify-center bg-opacity-50 z-50">
+    <div class="bg-white rounded-lg p-6 shadow-xl w-full max-w-md">
+        <h3 class="text-lg font-semibold mb-4">Disapprove</h3>
+        <form id="disapproveForm" method="POST" action="{% url 'checktime:action_approve' %}">
+            {% csrf_token %}
+            <input type="hidden" name="checktime_id" id="disapproveChecktimeId">
+            <input type="hidden" name="action" value="disapprove">
+
+            <label class="block mb-2 text-sm font-medium">Note (reason of adding time to this shift)</label>
+            <textarea name="note" class="w-full px-3 py-2 border rounded-lg mb-4" required></textarea>
+
+            <div class="flex justify-end">
+                <div class="w-30 px-1">
+                    <button type="button" onclick="closeDisapproveModal()" class="inline-block w-full px-6 py-3 font-bold text-center text-white uppercase align-middle transition-all bg-transparent border-0 rounded-lg cursor-pointer shadow-soft-md bg-x-25 bg-150 leading-pro text-xs ease-soft-in tracking-tight-soft bg-gradient-to-tl from-red-600 to-slate-300 hover:scale-102 hover:shadow-soft-xs active:opacity-85">Cancel</button>
+                </div>
+                <div class="w-30 px-1">
+                    <button type="submit" class="inline-block w-full px-6 py-3 font-bold text-center text-white uppercase align-middle transition-all bg-transparent border-0 rounded-lg cursor-pointer shadow-soft-md bg-x-25 bg-150 leading-pro text-xs ease-soft-in tracking-tight-soft bg-gradient-to-tl from-green-600 to-cyan-400 hover:scale-102 hover:shadow-soft-xs active:opacity-85">Disapprove</button>
+                </div>
+            </div>
+        </form>
+    </div>
+  </div>
+</div>
+<script>
+  function openApproveModal(checktimeId) {
+      document.getElementById('approveChecktimeId').value = checktimeId;
+      document.getElementById('addModal').classList.remove('hidden');
+  }
+  
+  function closeApproveModal() {
+      document.getElementById('addModal').classList.add('hidden');
+  }
+
+  function openDisapproveModal(checktimeId) {
+      document.getElementById('disapproveChecktimeId').value = checktimeId;
+      document.getElementById('editModal').classList.remove('hidden');
+  }
+  
+  function closeDisapproveModal() {
+      document.getElementById('editModal').classList.add('hidden');
+  }
+</script>  
+{% endblock content %}
